@@ -107,6 +107,15 @@ audio::-webkit-media-controls-panel{background:#252a20}
 .seekbar::-moz-range-thumb{width:8px;height:8px;border:2px solid #171a13;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px #c5ff4540}
 .player-mark{width:25px;text-align:center;color:#8d9d6d;font-size:17px;opacity:.8}
 
+
+.coming-overlay{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:24px;background:#050609c9;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);animation:comingFade .18s ease}
+.coming-modal{width:min(100%,340px);padding:27px 23px 21px;border:1px solid #c5ff4533;border-radius:24px;background:linear-gradient(145deg,#20251b,#15171d 72%);box-shadow:0 22px 70px #000b;text-align:center;animation:comingPop .2s ease}
+.coming-mark{width:54px;height:54px;margin:0 auto 17px;border:1px solid #c5ff4544;border-radius:18px;display:grid;place-items:center;background:#c5ff4512;color:var(--accent);font-size:24px}
+.coming-modal h2{margin:0 0 8px;font-size:22px;letter-spacing:-.5px}
+.coming-modal p{margin:0;color:#a5a9b3;font-size:13px;line-height:1.55}
+.coming-close{width:100%;margin-top:22px;padding:12px;border:0;border-radius:13px;background:var(--accent);color:#111;font-weight:850}
+@keyframes comingFade{from{opacity:0}to{opacity:1}}@keyframes comingPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
 </style></head><body>
 <main class="app">
 <header class="top"><div class="brand">МУЗЫКАЛЬНЫЙ <span>СОМЕЛЬЕ</span></div><div class="avatar" id="avatar">♪</div></header>
@@ -362,8 +371,19 @@ audio::-webkit-media-controls-panel{background:#252a20}
     }
   }
   document.addEventListener("input",e=>{const slider=e.target.closest("[data-criterion]");if(slider){const output=slider.closest(".criterion").querySelector(".criterion-value");if(output)output.textContent=slider.value+"/10";}});
+
+  function showComingSoon(){
+    if(document.querySelector(".coming-overlay"))return;
+    const overlay=document.createElement("div");
+    overlay.className="coming-overlay";
+    overlay.innerHTML='<div class="coming-modal" role="dialog" aria-modal="true" aria-labelledby="comingTitle"><div class="coming-mark">♫</div><h2 id="comingTitle">Скоро появится</h2><p>Мы готовим музыкальный эфир. Совсем скоро здесь будет что послушать.</p><button class="coming-close" type="button">Понятно</button></div>';
+    document.body.appendChild(overlay);
+    const close=()=>overlay.remove();
+    overlay.querySelector(".coming-close").addEventListener("click",close);
+    overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
+  }
   document.addEventListener("click",async e=>{
-    const tab=e.target.closest("[data-page]"); if(tab){page=tab.dataset.page;render();if(page==="live")loadLive();return;}
+    const tab=e.target.closest("[data-page]"); if(tab){if(tab.dataset.page==="live"){showComingSoon();return;}page=tab.dataset.page;render();return;}
     const playerButton=e.target.closest("[data-player-toggle]");
     if(playerButton){
       const player=playerButton.closest("[data-audio-player]");
