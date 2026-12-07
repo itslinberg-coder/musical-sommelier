@@ -43,7 +43,11 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
         ${isAdmin ? `<button class="admin-delete" type="button" title="Удалить трек" aria-label="Удалить трек" data-delete-track="${safe(t.id)}">🗑</button>` : ""}
         <button class="rate-toggle" type="button" data-rating-toggle="${safe(t.id)}"><span>Оценить трек</span><span>＋</span></button>
         <div class="rating-panel" data-rating-panel="${safe(t.id)}">
-        ${[["Звучание","sound"],["Вокал / исполнение","performance"],["Бит и аранжировка","arrangement"],["Атмосфера и эмоции","emotion"],["Оригинальность","originality"]].map(([label,key])=>`<label class="criterion"><span class="criterion-head"><span>${label}</span><b class="criterion-value">5/10</b></span><input type="range" min="1" max="10" step="1" value="5" data-criterion="${key}"><span class="range-ends"><span>1 · слабо</span><span>10 · топ</span></span></label>`;}
+        ${[["Звучание","sound"],["Вокал / исполнение","performance"],["Бит и аранжировка","arrangement"],["Атмосфера и эмоции","emotion"],["Оригинальность","originality"]].map(([label,key])=>`<label class="criterion"><span class="criterion-head"><span>${label}</span><b class="criterion-value">5/10</b></span><input type="range" min="1" max="10" step="1" value="5" data-criterion="${key}"><span class="range-ends"><span>1 · слабо</span><span>10 · топ</span></span></label>`).join("")}
+          <button class="rate-submit" type="button" data-submit-rating="${safe(t.id)}">Подвести итог</button>
+          <div class="rating-result" data-rating-result="${safe(t.id)}" aria-live="polite"></div>
+        </div>
+      </article>`;}
   function syncFeed(){
     if(page!=="feed")return;
     const form=content.querySelector("#uploadForm");
