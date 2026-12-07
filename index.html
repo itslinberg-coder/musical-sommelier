@@ -371,9 +371,28 @@ audio::-webkit-media-controls-panel{background:#252a20}
       if (!response.ok) throw new Error(result.error || ("Ошибка отправки: " + response.status));
       form.reset();
       await loadTracks();
-      status.textContent = "Трек опубликован и добавлен в ленту.";
+      let queueMessage = "";
+      if (result.track?.id) {
+        const { data: queueEntry, error: queueError } = await db
+          .from("live_queue")
+          .select("position,status")
+          .eq("track_id", result.track.id)
+          .maybeSingle();
+        if (queueError) {
+          console.warn("Track queue position:", queueError.message);
+        } else if (queueEntry) {
+          queueMessage = queueEntry.status === "playing"
+            ? "Твой трек уже играет в эфире!"
+            : `Место в очереди: №${queueEntry.position}.`;
+        }
+      }
+      status.textContent = queueMessage
+        ? "Трек опубликован. " + queueMessage
+        : "Трек опубликован и добавлен в ленту.";
       tg?.HapticFeedback?.notificationOccurred("success");
-      tg?.showAlert?.("Трек опубликован! Он уже в общей ленте.");
+      tg?.showAlert?.(queueMessage
+        ? "Трек опубликован!\n" + queueMessage
+        : "Трек опубликован и добавлен в общую ленту.");
     } catch (error) {
       console.error("Track upload:", error);
       status.textContent = error.message || "Не удалось отправить трек.";
