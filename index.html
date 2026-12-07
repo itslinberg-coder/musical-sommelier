@@ -12,6 +12,55 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
 .card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0}.track{display:flex;align-items:center;gap:12px}.cover{width:58px;height:58px;border-radius:13px;background:linear-gradient(135deg,#6044a4,#d45d7d,#f2b84b);display:grid;place-items:center;font-size:24px;flex-shrink:0}.info{flex:1;min-width:0}.info small{display:block;color:var(--muted)}.rate-toggle{width:100%;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#25252d;color:var(--text);font-weight:750;text-align:left;display:flex;justify-content:space-between;align-items:center}.rate-toggle span:last-child{color:var(--accent);font-size:18px}.rating-panel{display:none;margin-top:12px;padding:14px;background:#141419;border:1px solid var(--line);border-radius:14px}.rating-panel.open{display:grid;gap:15px}.criterion{display:grid;gap:7px}.criterion-head{display:flex;justify-content:space-between;align-items:center;font-size:13px}.criterion-value{color:var(--accent);font-weight:800;font-variant-numeric:tabular-nums}.criterion input[type=range]{width:100%;accent-color:var(--accent);padding:0;margin:0}.range-ends{display:flex;justify-content:space-between;color:var(--muted);font-size:10px}.rate-submit{width:100%;padding:12px;border:0;border-radius:11px;background:var(--accent);color:#111;font-weight:850;margin-top:3px}.rating-result{display:none;text-align:center;padding:12px;border-radius:11px;background:#242a19;color:var(--accent);font-weight:850;font-size:18px}.rating-result.show{display:block}.card{position:relative}.admin-delete{position:absolute;top:10px;right:10px;width:30px;height:30px;padding:0;display:grid;place-items:center;border:1px solid #6b3038;border-radius:9px;background:#351b20;color:#ff8b98;font-size:15px;line-height:1}.empty{text-align:center;padding:25px;color:var(--muted)}.status{font-size:12px;color:var(--muted);text-align:center;margin:20px 0}.bottom{position:fixed;z-index:9999;pointer-events:auto;bottom:calc(env(safe-area-inset-bottom) + 12px);left:12px;right:12px;background:#202027;border:1px solid var(--line);border-radius:20px;display:flex;justify-content:space-around;padding:14px 8px;gap:6px;box-shadow:0 8px 28px #0008}.bottom button{position:relative;z-index:10000;pointer-events:auto;touch-action:manipulation;background:none;border:0;color:var(--muted);font-size:14px;font-weight:700;min-height:48px;flex:1;padding:8px 4px;border-radius:13px}.bottom button.active{color:#111;background:var(--accent)}
 .upload-form{display:grid;gap:10px}.upload-form label{display:grid;gap:5px;color:var(--muted);font-size:13px}.upload-form input{width:100%;background:#111117;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);font:inherit}.upload-form input[type=file]{font-size:12px}.upload-form button{width:100%;padding:13px;border:0;border-radius:12px;background:var(--accent);color:#111;font-weight:800}.upload-form button:disabled{opacity:.55}
 .live-head{display:flex;justify-content:space-between;align-items:center}.live-badge{background:#ff33331c;color:#ff7777;padding:7px 10px;border-radius:20px;font-size:11px}.live-box{background:linear-gradient(130deg,#282b20,#19191f);border:1px solid #ffffff15;border-radius:18px;padding:17px;margin:12px 0}.live-now{background:#202027;border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0}.tag{font-size:10px;letter-spacing:1px;font-weight:bold}.live-track{display:flex;align-items:center;gap:12px;margin-top:12px}.live-cover{width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,#c8ff4d,#536d24);display:grid;place-items:center;color:#111;font-size:24px}.queue{display:grid;gap:9px}.queue-item{display:flex;align-items:center;gap:11px;background:#1b1b22;border:1px solid #ffffff10;border-radius:14px;padding:12px}.queue-num{width:32px;height:32px;border-radius:10px;background:#292930;display:grid;place-items:center;color:#aaa;font-size:11px}.queue-item.active{border-color:#c8ff4d66;background:#22251c}.queue-item.active .queue-num{background:var(--accent);color:#111}.queue-state{font-size:10px;color:var(--muted)}.queue-item.active .queue-state{color:var(--accent)}audio{width:100%;margin-top:12px}
+
+/* VISUAL REFRESH — сохраняем штатные audio controls и существующую логику */
+:root{--bg:#0b0c10;--panel:#15171d;--muted:#9298a5;--text:#f4f6f8;--accent:#c5ff45;--line:#292d35}
+body{background:radial-gradient(ellipse at 12% -8%,#29351b55 0,transparent 38%),radial-gradient(ellipse at 100% 32%,#29234444 0,transparent 35%),#0b0c10}
+.app{padding-top:22px}
+.top{margin:5px 0 27px}
+.brand{font-size:17px;letter-spacing:1.15px}
+.avatar{background:linear-gradient(145deg,#d5ff75,#7b9d36);color:#111;box-shadow:0 0 24px #c5ff452b}
+.eyebrow{font-size:10px;letter-spacing:2.4px;font-weight:850;color:#c5ff45}
+h1{font-size:32px;letter-spacing:-1.25px;line-height:1.06;max-width:440px;margin:12px 0}
+.sub{font-size:13px;line-height:1.55;max-width:420px;color:#a5a9b3}
+.tabs{gap:9px;margin:23px 0 20px;padding:2px 0 5px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:#15171d;border-color:#292d35;border-radius:999px;padding:10px 17px;font-size:13px;font-weight:700;transition:background .2s,border-color .2s}
+.tab.active{box-shadow:0 0 22px #c5ff4522}
+.card{background:linear-gradient(145deg,#191c23,#121419);border:1px solid #ffffff12;border-radius:21px;padding:16px;margin:14px 0;box-shadow:0 12px 30px #00000020;overflow:hidden}
+.card:has(audio){border-color:#ffffff18;background:linear-gradient(145deg,#1b1e26 0%,#13151b 72%)}
+.track{gap:14px}
+.cover{width:62px;height:62px;border-radius:17px;background:radial-gradient(circle at 30% 25%,#e0ff9c,#9ccf40 42%,#455a27 100%);color:#111;box-shadow:0 7px 22px #a5db4530;position:relative;overflow:hidden}
+.cover:after{content:"";position:absolute;width:43px;height:43px;border:1px solid #ffffff55;border-radius:50%;box-shadow:0 0 0 5px #ffffff12,0 0 0 10px #ffffff0a}
+.info b{font-size:15px;letter-spacing:-.2px}
+.info small{font-size:12px;margin-top:3px}
+.player-shell{margin-top:15px;padding:11px 11px 8px;border:1px solid #ffffff12;border-radius:16px;background:linear-gradient(110deg,#20251b,#17191f 65%);position:relative;overflow:hidden}
+.player-top{display:flex;align-items:center;justify-content:space-between;margin:0 2px 5px}
+.player-label{font-size:9px;letter-spacing:1.7px;font-weight:900;color:#b8e86a}
+.player-eq{display:flex;align-items:center;gap:3px;height:14px}
+.player-eq i{display:block;width:3px;border-radius:5px;background:#c5ff45;height:5px;opacity:.8}
+.player-eq i:nth-child(2){height:11px}.player-eq i:nth-child(3){height:7px}.player-eq i:nth-child(4){height:13px}.player-eq i:nth-child(5){height:6px}
+audio{display:block;width:100%;height:43px;margin:0;border-radius:11px;filter:sepia(.12) saturate(.8)}
+audio::-webkit-media-controls-panel{background:#252a20}
+.rate-toggle{margin-top:15px;padding:13px 14px;border-radius:14px;background:#20232a;border-color:#ffffff12;font-size:13px}
+.rate-toggle span:last-child{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#c5ff4518;color:var(--accent)}
+.rating-panel{background:#101218;border-color:#ffffff12;border-radius:16px;padding:15px}
+.rate-submit,.upload-form button{border-radius:14px;box-shadow:0 5px 18px #c5ff4520}
+.upload-form{background:linear-gradient(145deg,#20251b,#15171d);border-color:#c5ff4529;gap:13px}
+.upload-form>b{font-size:16px}
+.upload-form label{color:#c3c7ce}
+.upload-form input{background:#0d0f13;border-color:#ffffff18;border-radius:13px}
+.upload-form input[type=file]{padding:10px}
+.upload-form small{line-height:1.5}
+.bottom{background:#15171deF;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-color:#ffffff18;border-radius:22px;box-shadow:0 12px 40px #0009;padding:9px 7px;gap:5px}
+.bottom button{font-size:12px;border-radius:15px;min-height:44px}
+.bottom button.active{box-shadow:0 4px 18px #c5ff4528}
+.live-box,.live-now{border-radius:20px;border-color:#ffffff15}
+.live-cover{box-shadow:0 6px 20px #c5ff4528}
+.queue-item{border-radius:16px;background:#171a20;border-color:#ffffff10}
+.status{font-size:11px;letter-spacing:.15px}
+@media(min-width:520px){.app{padding-top:28px}.card{padding:19px}.cover{width:68px;height:68px}}
+
 </style></head><body>
 <main class="app">
 <header class="top"><div class="brand">МУЗЫКАЛЬНЫЙ <span>СОМЕЛЬЕ</span></div><div class="avatar" id="avatar">♪</div></header>
@@ -39,7 +88,7 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
   const safe = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function trackCardHTML(t){return `<article class="card" data-track-card="${safe(t.id)}">
         <div class="track"><div class="cover">🎵</div><div class="info"><b>${safe(t.title)}</b><small class="hint">Автор: ${t.author_username ? "@"+safe(t.author_username) : "без Telegram-ника"}</small></div></div>
-        ${t.audio_url ? `<audio controls preload="none" src="${safe(t.audio_url)}"></audio>` : ""}
+        ${t.audio_url ? `<div class="player-shell"><div class="player-top"><span class="player-label">♫ AUDIO PLAYER</span><span class="player-eq"><i></i><i></i><i></i><i></i><i></i></span></div><audio controls preload="none" src="${safe(t.audio_url)}"></audio></div>` : ""}
         <div class="hint" data-rating-summary="${safe(t.id)}" style="margin:8px 2px 2px;font-size:12px">⭐ ${ratingSummaries[t.id] ? Number(ratingSummaries[t.id].avg_score).toFixed(1)+"/10 · "+ratingSummaries[t.id].votes_count+" оценок" : "Пока нет оценок"}</div>
         ${isAdmin ? `<button class="admin-delete" type="button" title="Удалить трек" aria-label="Удалить трек" data-delete-track="${safe(t.id)}">🗑</button>` : ""}
         ${Number(t.user_id)!==Number(user?.id) ? `<button class="rate-toggle" type="button" data-rating-toggle="${safe(t.id)}"><span>Оценить трек</span><span>＋</span></button>
@@ -101,7 +150,7 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
         <div class="live-head"><span class="tag">МУЗЫКАЛЬНОЕ СООБЩЕСТВО</span><span class="live-badge" id="liveBadge">${liveSession?.is_live ? "● ПРЯМОЙ ЭФИР" : "● ЭФИР ОСТАНОВЛЕН"}</span></div>
         <div class="live-box"><div class="tag">ВЕДУЩИЙ ЭФИРА</div><b style="display:block;margin-top:10px">${safe(liveSession?.admin_name || "Администратор")}</b><small class="muted">Общая очередь сообщества</small></div>
         <div class="live-now"><div class="tag">♫ СЕЙЧАС ИГРАЕТ</div>
-          ${current ? `<div class="live-track"><div class="live-cover">♫</div><div class="info"><b>${safe(current.track_title)}</b><small>${safe(current.artist || current.username || "Участник")}</small></div></div>${current.audio_url ? `<audio controls preload="none" src="${safe(current.audio_url)}"></audio>` : ""}` : '<div class="empty">Сейчас ничего не играет</div>'}
+          ${current ? `<div class="live-track"><div class="live-cover">♫</div><div class="info"><b>${safe(current.track_title)}</b><small>${safe(current.artist || current.username || "Участник")}</small></div></div>${current.audio_url ? `<div class="player-shell"><div class="player-top"><span class="player-label">♫ LIVE PLAYER</span><span class="player-eq"><i></i><i></i><i></i><i></i><i></i></span></div><audio controls preload="none" src="${safe(current.audio_url)}"></audio></div>` : ""}` : '<div class="empty">Сейчас ничего не играет</div>'}
         </div>
         <div class="live-head" style="margin:22px 2px 12px"><b>Очередь треков</b><span class="muted">${waiting.length} ожидают</span></div>
         <div class="queue">${waiting.length ? waiting.map((x,i)=>`<div class="queue-item"><div class="queue-num">${String(i+1).padStart(2,"0")}</div><div class="info"><b>${safe(x.track_title)}</b><small>${safe(x.artist || x.username || "Участник")}</small></div><span class="queue-state">ОЖИДАЕТ</span></div>`).join("") : '<div class="card empty">Очередь пока пуста</div>'}</div>
