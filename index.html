@@ -34,9 +34,36 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
   const user = tg?.initDataUnsafe?.user;
   const isAdmin = String(user?.id || "") === "8730279625";
   document.getElementById("avatar").textContent = user?.first_name?.[0]?.toUpperCase() || "♪";
-  let tracks = [], liveQueue = [], liveSession = null, page = "feed";
+  let tracks = [], liveQueue = [], liveSession = null, page = "feed", trackLoadVersion = 0;
   const content = document.getElementById("content"), status = document.getElementById("status");
   const safe = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function trackCardHTML(t){return `<article class="card" data-track-card="${safe(t.id)}">
+        <div class="track"><div class="cover">🎵</div><div class="info"><b>${safe(t.title)}</b><small class="hint">Автор: ${t.author_username ? "@"+safe(t.author_username) : "без Telegram-ника"}</small></div></div>
+        ${t.audio_url ? `<audio controls preload="none" src="${safe(t.audio_url)}"></audio>` : ""}
+        ${isAdmin ? `<button class="admin-delete" type="button" title="Удалить трек" aria-label="Удалить трек" data-delete-track="${safe(t.id)}">🗑</button>` : ""}
+        <button class="rate-toggle" type="button" data-rating-toggle="${safe(t.id)}"><span>Оценить трек</span><span>＋</span></button>
+        <div class="rating-panel" data-rating-panel="${safe(t.id)}">
+        ${[["Звучание","sound"],["Вокал / исполнение","performance"],["Бит и аранжировка","arrangement"],["Атмосфера и эмоции","emotion"],["Оригинальность","originality"]].map(([label,key])=>`<label class="criterion"><span class="criterion-head"><span>${label}</span><b class="criterion-value">5/10</b></span><input type="range" min="1" max="10" step="1" value="5" data-criterion="${key}"><span class="range-ends"><span>1 · слабо</span><span>10 · топ</span></span></label>`;}
+  function syncFeed(){
+    if(page!=="feed")return;
+    const form=content.querySelector("#uploadForm");
+    if(!form){render();return;}
+    const empty=content.querySelector(".feed-empty");
+    if(tracks.length&&empty)empty.remove();
+    const existing=new Map([...content.querySelectorAll("[data-track-card]")].map(node=>[node.dataset.trackCard,node]));
+    const wanted=new Set(tracks.map(t=>String(t.id)));
+    for(const [id,node] of existing){if(!wanted.has(id))node.remove();}
+    let anchor=form.nextElementSibling;
+    if(anchor?.classList.contains("feed-empty")){anchor.remove();anchor=null;}
+    for(const track of tracks){
+      const id=String(track.id);
+      let card=existing.get(id);
+      if(!card){const holder=document.createElement("div");holder.innerHTML=trackCardHTML(track).trim();card=holder.firstElementChild;}
+      if(card!==anchor)content.insertBefore(card,anchor);
+      anchor=card.nextElementSibling;
+    }
+    if(!tracks.length&&!content.querySelector(".feed-empty")){const emptyNode=document.createElement("div");emptyNode.className="card empty feed-empty";emptyNode.textContent="Пока нет опубликованных треков. Они появятся здесь, когда у записи в таблице tracks будет status = approved.";content.appendChild(emptyNode);}
+  }
   function render(){
     document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
     const headings = {
@@ -49,17 +76,11 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
     document.getElementById("sub").textContent=headings[page][1];
     if(page==="feed"){
       const uploadCard = '<form id="uploadForm" class="card upload-form"><b>Опубликовать трек</b><label>Аудиофайл · до 20 МБ<input name="audio" type="file" accept="audio/*,audio/mp4,audio/x-m4a,audio/m4a,.mp3,.wav,.m4a,.aac,.ogg,.flac" required></label><button type="submit">Опубликовать</button><small class="muted">Название берётся из имени MP3-, WAV- или M4A-файла без расширения. Если название определить нельзя — будет project 1. Автор определяется по Telegram-нику автоматически.</small></form>';
-      content.innerHTML = uploadCard + (tracks.length ? tracks.map(t=>`<article class="card">
-        <div class="track"><div class="cover">🎵</div><div class="info"><b>${safe(t.title)}</b><small class="hint">Автор: ${t.author_username ? "@"+safe(t.author_username) : "без Telegram-ника"}</small></div></div>
-        ${t.audio_url ? `<audio controls preload="none" src="${safe(t.audio_url)}"></audio>` : ""}
-        ${isAdmin ? `<button class="admin-delete" type="button" title="Удалить трек" aria-label="Удалить трек" data-delete-track="${safe(t.id)}">🗑</button>` : ""}
-        <button class="rate-toggle" type="button" data-rating-toggle="${safe(t.id)}"><span>Оценить трек</span><span>＋</span></button>
-        <div class="rating-panel" data-rating-panel="${safe(t.id)}">
-        ${[["Звучание","sound"],["Вокал / исполнение","performance"],["Бит и аранжировка","arrangement"],["Атмосфера и эмоции","emotion"],["Оригинальность","originality"]].map(([label,key])=>`<label class="criterion"><span class="criterion-head"><span>${label}</span><b class="criterion-value">5/10</b></span><input type="range" min="1" max="10" step="1" value="5" data-criterion="${key}"><span class="range-ends"><span>1 · слабо</span><span>10 · топ</span></span></label>`).join("")}
+      content.innerHTML = uploadCard + (tracks.length ? tracks.map(trackCardHTML)}
           <button class="rate-submit" type="button" data-submit-rating="${safe(t.id)}">Подвести итог</button>
           <div class="rating-result" data-rating-result="${safe(t.id)}" aria-live="polite"></div>
         </div>
-      </article>`).join("") : `<div class="card empty">Пока нет опубликованных треков. Они появятся здесь, когда у записи в таблице tracks будет status = approved.</div>`);
+      </article>`).join("") : `<div class="card empty feed-empty">Пока нет опубликованных треков. Они появятся здесь, когда у записи в таблице tracks будет status = approved.</div>`);
     } else if(page==="rating") content.innerHTML='<div class="card empty">Рейтинг появится после подключения подсчёта голосов.</div>';
     else if(page==="live"){
       const current = liveQueue.find(x=>x.status==="playing") || (liveSession?.current_queue_id ? liveQueue.find(x=>String(x.id)===String(liveSession.current_queue_id)) : null);
@@ -76,11 +97,12 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
     } else content.innerHTML=`<div class="card"><div class="track"><div class="avatar">${safe(user?.first_name?.[0] || "♪")}</div><div><b>${safe(user?.first_name || "Гость")}</b><small class="hint">${user?.username ? "@"+safe(user.username) : "Участник"}</small></div></div><p class="hint">Статистика появится после подключения голосований.</p></div>`;
   }
   async function loadTracks(){
+    const loadVersion=++trackLoadVersion;
     if(!db){status.textContent="Проверь Project URL и Publishable key.";return;}
     status.textContent="Загружаем данные из Supabase…";
     const {data,error}=await db.from("tracks").select("id,user_id,title,artist,audio_url").eq("status","approved").order("created_at",{ascending:false});
     if(error){console.error(error);status.textContent="Ошибка Supabase: "+error.message;return;}
-    const rows=data||[];const ids=[...new Set(rows.map(t=>t.user_id).filter(Boolean))];let authors={};if(ids.length){const {data:profiles,error:profileError}=await db.from("profiles").select("id,username").in("id",ids);if(profileError)console.warn("Track authors:",profileError.message);else (profiles||[]).forEach(p=>{authors[p.id]=p.username;});}tracks=rows.map(t=>({...t,author_username:authors[t.user_id]||null}));status.textContent="Supabase подключён · треков: "+tracks.length;render();
+    const rows=data||[];const ids=[...new Set(rows.map(t=>t.user_id).filter(Boolean))];let authors={};if(ids.length){const {data:profiles,error:profileError}=await db.from("profiles").select("id,username").in("id",ids);if(profileError)console.warn("Track authors:",profileError.message);else (profiles||[]).forEach(p=>{authors[p.id]=p.username;});}if(loadVersion!==trackLoadVersion)return;tracks=rows.map(t=>({...t,author_username:authors[t.user_id]||null}));status.textContent="Supabase подключён · треков: "+tracks.length;if(page==="feed")syncFeed();else render();
   }
   async function loadLive(){
     if(!db)return;
