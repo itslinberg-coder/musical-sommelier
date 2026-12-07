@@ -54,6 +54,7 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
     const form=content.querySelector("#uploadForm");
     if(!form){render();return;}
     const existing=new Map([...content.querySelectorAll("[data-track-card]")].map(node=>[node.dataset.trackCard,node]));
+    for(const [id,node] of existing){const label=node.querySelector("[data-rating-summary]");const summary=ratingSummaries[id];if(label)label.textContent=summary?"⭐ "+Number(summary.avg_score).toFixed(1)+"/10 · "+summary.votes_count+" оценок":"⭐ Пока нет оценок";}
     const wanted=new Set(tracks.map(t=>String(t.id)));
     // Удаляем только карточки удалённых треков. Существующие карточки и audio-элементы не перемещаем.
     for(const [id,node] of existing){if(!wanted.has(id))node.remove();}
