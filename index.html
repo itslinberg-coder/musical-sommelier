@@ -62,6 +62,36 @@ audio::-webkit-media-controls-panel{background:#252a20}
 .status{font-size:11px;letter-spacing:.15px}
 @media(min-width:520px){.app{padding-top:28px}.card{padding:19px}.cover{width:68px;height:68px}}
 
+
+ /* Нейтральный винил и минималистичный аудиоплеер */
+ .cover,.live-cover{
+   position:relative;display:grid;place-items:center;flex-shrink:0;
+   border-radius:50%;overflow:hidden;
+   background:radial-gradient(circle,#777b83 0 5%,#292c32 6% 9%,#555961 10% 12%,#24272d 13% 100%);
+   border:1px solid #73778066;
+   box-shadow:inset 0 0 0 2px #ffffff08,0 5px 15px #0007;
+   color:transparent;
+ }
+ .cover{width:62px;height:62px}
+ .live-cover{width:54px;height:54px}
+ .cover:before,.live-cover:before{
+   content:"";position:absolute;inset:5px;border-radius:50%;
+   border:1px solid #aeb2ba55;
+   box-shadow:0 0 0 4px #ffffff08,0 0 0 8px #ffffff06,0 0 0 12px #ffffff05;
+ }
+ .cover:after,.live-cover:after{
+   content:"";position:absolute;width:9px;height:9px;border-radius:50%;
+   background:#aeb2ba;border:2px solid #34373e;
+   box-shadow:0 0 0 1px #111;
+ }
+ .player-shell{
+   margin-top:13px;padding:7px 10px 6px;border:1px solid #ffffff12;
+   border-radius:13px;background:#191b20;
+ }
+ audio{display:block;width:100%;height:42px;margin:0;filter:grayscale(1)}
+ audio::-webkit-media-controls-panel{background:#34373d}
+ .live-box,.live-now{background:#17191e;border-color:#ffffff12}
+
 </style></head><body>
 <main class="app">
 <header class="top"><div class="brand">МУЗЫКАЛЬНЫЙ <span>СОМЕЛЬЕ</span></div><div class="avatar" id="avatar">♪</div></header>
@@ -88,8 +118,8 @@ audio::-webkit-media-controls-panel{background:#252a20}
   const content = document.getElementById("content"), status = document.getElementById("status");
   const safe = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function trackCardHTML(t){return `<article class="card" data-track-card="${safe(t.id)}">
-        <div class="track"><div class="cover">🎵</div><div class="info"><b>${safe(t.title)}</b><small class="hint">Автор: ${t.author_username ? "@"+safe(t.author_username) : "без Telegram-ника"}</small></div></div>
-        ${t.audio_url ? `<div class="player-shell"><div class="player-top"><span class="player-label">♫ AUDIO PLAYER</span><span class="player-eq"><i></i><i></i><i></i><i></i><i></i></span></div><audio controls preload="none" src="${safe(t.audio_url)}"></audio></div>` : ""}
+        <div class="track"><div class="cover" aria-hidden="true"></div><div class="info"><b>${safe(t.title)}</b><small class="hint">Автор: ${t.author_username ? "@"+safe(t.author_username) : "без Telegram-ника"}</small></div></div>
+        ${t.audio_url ? `<div class="player-shell"><audio controls preload="none" src="${safe(t.audio_url)}"></audio></div>` : ""}
         <div class="hint" data-rating-summary="${safe(t.id)}" style="margin:8px 2px 2px;font-size:12px">⭐ ${ratingSummaries[t.id] ? Number(ratingSummaries[t.id].avg_score).toFixed(1)+"/10 · "+ratingSummaries[t.id].votes_count+" оценок" : "Пока нет оценок"}</div>
         ${isAdmin ? `<button class="admin-delete" type="button" title="Удалить трек" aria-label="Удалить трек" data-delete-track="${safe(t.id)}">🗑</button>` : ""}
         ${Number(t.user_id)!==Number(user?.id) ? `<button class="rate-toggle" type="button" data-rating-toggle="${safe(t.id)}"><span>Оценить трек</span><span>＋</span></button>
@@ -151,7 +181,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
         <div class="live-head"><span class="tag">МУЗЫКАЛЬНОЕ СООБЩЕСТВО</span><span class="live-badge" id="liveBadge">${liveSession?.is_live ? "● ПРЯМОЙ ЭФИР" : "● ЭФИР ОСТАНОВЛЕН"}</span></div>
         <div class="live-box"><div class="tag">ВЕДУЩИЙ ЭФИРА</div><b style="display:block;margin-top:10px">${safe(liveSession?.admin_name || "Администратор")}</b><small class="muted">Общая очередь сообщества</small></div>
         <div class="live-now"><div class="tag">♫ СЕЙЧАС ИГРАЕТ</div>
-          ${current ? `<div class="live-track"><div class="live-cover">♫</div><div class="info"><b>${safe(current.track_title)}</b><small>${safe(current.artist || current.username || "Участник")}</small></div></div>${current.audio_url ? `<div class="player-shell"><div class="player-top"><span class="player-label">♫ LIVE PLAYER</span><span class="player-eq"><i></i><i></i><i></i><i></i><i></i></span></div><audio controls preload="none" src="${safe(current.audio_url)}"></audio></div>` : ""}` : '<div class="empty">Сейчас ничего не играет</div>'}
+          ${current ? `<div class="live-track"><div class="live-cover" aria-hidden="true"></div><div class="info"><b>${safe(current.track_title)}</b><small>${safe(current.artist || current.username || "Участник")}</small></div></div>${current.audio_url ? `<div class="player-shell"><audio controls preload="none" src="${safe(current.audio_url)}"></audio></div>` : ""}` : '<div class="empty">Сейчас ничего не играет</div>'}
         </div>
         <div class="live-head" style="margin:22px 2px 12px"><b>Очередь треков</b><span class="muted">${waiting.length} ожидают</span></div>
         <div class="queue">${waiting.length ? waiting.map((x,i)=>`<div class="queue-item"><div class="queue-num">${String(i+1).padStart(2,"0")}</div><div class="info"><b>${safe(x.track_title)}</b><small>${safe(x.artist || x.username || "Участник")}</small></div><span class="queue-state">ОЖИДАЕТ</span></div>`).join("") : '<div class="card empty">Очередь пока пуста</div>'}</div>
