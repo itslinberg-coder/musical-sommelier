@@ -4,6 +4,7 @@
 <meta name="theme-color" content="#101014"><title>Музыкальный сомелье</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsmediatags@3.9.7/dist/jsmediatags.min.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#101014;--panel:#1b1b22;--muted:#92929e;--text:#f7f7fb;--accent:#c5ff45;--line:#30303a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -47,9 +48,9 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
     document.getElementById("heading").textContent=headings[page][0];
     document.getElementById("sub").textContent=headings[page][1];
     if(page==="feed"){
-      const uploadCard = '<form id="uploadForm" class="card upload-form"><b>Опубликовать трек</b><label>Название песни<input name="title" maxlength="120" placeholder="Как называется песня" required></label><label>Исполнитель песни<input name="artist" maxlength="120" placeholder="Кто исполняет песню" required></label><label>Аудиофайл · до 20 МБ<input name="audio" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" required></label><button type="submit">Отправить трек</button><small class="muted">Поддерживаются MP3, WAV, M4A, AAC, OGG и FLAC. Трек сразу появится в общей ленте.</small></form>';
+      const uploadCard = '<form id="uploadForm" class="card upload-form"><b>Опубликовать трек</b><label>Аудиофайл · до 20 МБ<input name="audio" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" required></label><button type="submit">Опубликовать</button><small class="muted">Название возьмём из метаданных аудиофайла. Если его нет — будет project 1. Автор определяется по Telegram-нику автоматически.</small></form>';
       content.innerHTML = uploadCard + (tracks.length ? tracks.map(t=>`<article class="card">
-        <div class="track"><div class="cover">🎵</div><div class="info"><b>${safe(t.title)}</b><small>${safe(t.artist || "Неизвестный исполнитель")}</small><small class="hint">Автор: ${t.author_username ? "@"+safe(t.author_username) : "без Telegram-ника"}</small></div></div>
+        <div class="track"><div class="cover">🎵</div><div class="info"><b>${safe(t.title)}</b><small class="hint">Автор: ${t.author_username ? "@"+safe(t.author_username) : "без Telegram-ника"}</small></div></div>
         ${t.audio_url ? `<audio controls preload="none" src="${safe(t.audio_url)}"></audio>` : ""}
         <p class="hint">Оцени трек от 1 до 10</p><div class="scores" data-track="${safe(t.id)}">${Array.from({length:10},(_,i)=>`<button class="score" data-score="${i+1}">${i+1}</button>`).join("")}</div>
       </article>`).join("") : `<div class="card empty">Пока нет опубликованных треков. Они появятся здесь, когда у записи в таблице tracks будет status = approved.</div>`);
@@ -67,6 +68,16 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
         <div class="queue">${waiting.length ? waiting.map((x,i)=>`<div class="queue-item"><div class="queue-num">${String(i+1).padStart(2,"0")}</div><div class="info"><b>${safe(x.track_title)}</b><small>${safe(x.artist || x.username || "Участник")}</small></div><span class="queue-state">ОЖИДАЕТ</span></div>`).join("") : '<div class="card empty">Очередь пока пуста</div>'}</div>
         <p class="hint" style="font-size:11px;margin:14px 3px">Очередь обновляется из Supabase. Управление эфиром доступно только через защищённые действия администратора.</p>`;
     } else content.innerHTML=`<div class="card"><div class="track"><div class="avatar">${safe(user?.first_name?.[0] || "♪")}</div><div><b>${safe(user?.first_name || "Гость")}</b><small class="hint">${user?.username ? "@"+safe(user.username) : "Участник"}</small></div></div><p class="hint">Статистика появится после подключения голосований.</p></div>`;
+  }
+  function readAudioTitle(file){
+    return new Promise(resolve=>{
+      const reader=window.jsmediatags;
+      if(!reader?.read){resolve("");return;}
+      reader.read(file,{
+        onSuccess:result=>resolve(String(result.tags?.title||"").trim()),
+        onError:()=>resolve("")
+      });
+    });
   }
   async function loadTracks(){
     if(!db){status.textContent="Проверь Project URL и Publishable key.";return;}
@@ -103,8 +114,7 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
     }
     const body = new FormData();
     body.append("initData", tg.initData);
-    body.append("title", form.elements.title.value.trim());
-    body.append("artist", form.elements.artist.value.trim());
+    body.append("title", (await readAudioTitle(file)) || "project 1");
     body.append("audio", file);
     button.disabled = true;
     button.textContent = "Отправляем…";
