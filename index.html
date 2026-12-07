@@ -48,21 +48,31 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
     if(page!=="feed")return;
     const form=content.querySelector("#uploadForm");
     if(!form){render();return;}
-    const empty=content.querySelector(".feed-empty");
-    if(tracks.length&&empty)empty.remove();
     const existing=new Map([...content.querySelectorAll("[data-track-card]")].map(node=>[node.dataset.trackCard,node]));
     const wanted=new Set(tracks.map(t=>String(t.id)));
+    // Удаляем только карточки удалённых треков. Существующие карточки и audio-элементы не перемещаем.
     for(const [id,node] of existing){if(!wanted.has(id))node.remove();}
-    let anchor=form.nextElementSibling;
-    if(anchor?.classList.contains("feed-empty")){anchor.remove();anchor=null;}
+    let firstCard=content.querySelector("[data-track-card]");
     for(const track of tracks){
       const id=String(track.id);
-      let card=existing.get(id);
-      if(!card){const holder=document.createElement("div");holder.innerHTML=trackCardHTML(track).trim();card=holder.firstElementChild;}
-      if(card!==anchor)content.insertBefore(card,anchor);
-      anchor=card.nextElementSibling;
+      if(existing.has(id))continue;
+      const holder=document.createElement("div");
+      holder.innerHTML=trackCardHTML(track).trim();
+      const card=holder.firstElementChild;
+      if(!card)continue;
+      // Новые записи добавляем в начало; уже существующие DOM-узлы остаются на месте.
+      if(firstCard)content.insertBefore(card,firstCard);
+      else content.insertBefore(card,content.querySelector(".feed-empty")||null);
+      firstCard=card;
     }
-    if(!tracks.length&&!content.querySelector(".feed-empty")){const emptyNode=document.createElement("div");emptyNode.className="card empty feed-empty";emptyNode.textContent="Пока нет опубликованных треков. Они появятся здесь, когда у записи в таблице tracks будет status = approved.";content.appendChild(emptyNode);}
+    const empty=content.querySelector(".feed-empty");
+    if(tracks.length&&empty)empty.remove();
+    if(!tracks.length&&!empty){
+      const emptyNode=document.createElement("div");
+      emptyNode.className="card empty feed-empty";
+      emptyNode.textContent="Пока нет опубликованных треков. Они появятся здесь, когда у записи в таблице tracks будет status = approved.";
+      content.appendChild(emptyNode);
+    }
   }
   function render(){
     document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
