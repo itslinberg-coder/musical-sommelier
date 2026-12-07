@@ -319,7 +319,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
         <div class="live-head" style="margin:22px 2px 12px"><b>Очередь треков</b><span class="muted">${waiting.length} ожидают</span></div>
         <div class="queue">${waiting.length ? waiting.map((x,i)=>`<div class="queue-item"><div class="queue-num">${String(i+1).padStart(2,"0")}</div><div class="info"><b>${safe(x.track_title)}</b><small>${safe(x.artist || x.username || "Участник")}</small></div><span class="queue-state">ОЖИДАЕТ</span></div>`).join("") : '<div class="card empty">Очередь пока пуста</div>'}</div>
         <p class="hint" style="font-size:11px;margin:14px 3px">Очередь обновляется из Supabase. Управление эфиром доступно только через защищённые действия администратора.</p>`;
-    } else content.innerHTML=`<div class="card"><div class="track"><div class="avatar">${safe(user?.first_name?.[0] || "♪")}</div><div><b>${safe(user?.first_name || "Гость")}</b><small class="hint">${user?.username ? "@"+safe(user.username) : "Участник"}</small></div></div><p class="hint">Получай сообщения в Telegram, когда твои треки оценивают.</p><button class="btn primary" type="button" data-notify-start style="width:100%;margin-top:8px">🔔 Включить уведомления</button><small class="hint" style="display:block;margin-top:10px">Нажми кнопку, открой бота и отправь команду Start. Без этого Telegram не разрешает боту писать первым.</small></div>`;
+    } else content.innerHTML=`<div class="card"><div class="track"><div class="avatar">${safe(user?.first_name?.[0] || "♪")}</div><div><b>${safe(user?.first_name || "Гость")}</b><small class="hint">${user?.username ? "@"+safe(user.username) : "Участник"}</small></div></div><p class="hint">Уведомления о новых оценках пока не подключены.</p></div>`;
     setupAudioPlayers(content);
   }
   async function loadTracks(){
@@ -341,7 +341,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
     liveSession=sessionResult.data||null;liveQueue=queueResult.data||[];
     if(page==="live")render();
   }
-  async function uploadTrack(form, button, file, enableNotifications) {
+  async function uploadTrack(form, button, file) {
     const body = new FormData();
     body.append("initData", tg.initData);
     const fileExtension = file.name.split(".").pop()?.toLowerCase() || "";
@@ -364,11 +364,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
       await loadTracks();
       status.textContent = "Трек опубликован и добавлен в ленту.";
       tg?.HapticFeedback?.notificationOccurred("success");
-      if (enableNotifications) {
-        tg?.openTelegramLink?.("https://t.me/music_sommelier_bot?start=notify");
-      } else {
-        tg?.showAlert?.("Трек опубликован! Он уже в общей ленте.");
-      }
+      tg?.showAlert?.("Трек опубликован! Он уже в общей ленте.");
     } catch (error) {
       console.error("Track upload:", error);
       status.textContent = error.message || "Не удалось отправить трек.";
@@ -394,23 +390,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
       status.textContent = "Сначала выбери аудиофайл.";
       return;
     }
-    const askForNotifications = () => {
-      const message = "Хочешь получать уведомления в Telegram, когда твой трек оценят?";
-      if (typeof tg?.showPopup === "function") {
-        tg.showPopup({
-          title: "Уведомления",
-          message,
-          buttons: [
-            {id:"yes",type:"default",text:"Да"},
-            {id:"no",type:"cancel",text:"Нет"}
-          ]
-        }, buttonId => uploadTrack(form, button, file, buttonId === "yes"));
-      } else {
-        const accepted = window.confirm(message);
-        uploadTrack(form, button, file, accepted);
-      }
-    };
-    askForNotifications();
+    uploadTrack(form, button, file);
   });
   async function deleteTrack(trackId) {
     if (!tg?.initData) {
@@ -499,7 +479,6 @@ audio::-webkit-media-controls-panel{background:#252a20}
       }
       return;
     }
-    const notifyButton=e.target.closest("[data-notify-start]"); if(notifyButton){const botUrl="https://t.me/music_sommelier_bot?start=notify";if(typeof tg?.openTelegramLink==="function")tg.openTelegramLink(botUrl);else window.open(botUrl,"_blank","noopener");return;}
     const toggle=e.target.closest("[data-rating-toggle]"); if(toggle){const panel=content.querySelector(`[data-rating-panel="${toggle.dataset.ratingToggle}"]`);const opened=panel?.classList.toggle("open");toggle.querySelector("span:last-child").textContent=opened?"−":"＋";toggle.querySelector("span:first-child").textContent=opened?"Скрыть оценку":"Оценить трек";tg?.HapticFeedback?.impactOccurred("light");}
   });
   render();loadTracks();loadLive();
