@@ -51,7 +51,7 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
         ${t.audio_url ? `<audio controls preload="none" src="${safe(t.audio_url)}"></audio>` : ""}
         <p class="hint">Оцени трек от 1 до 10</p><div class="scores" data-track="${safe(t.id)}">${Array.from({length:10},(_,i)=>`<button class="score" data-score="${i+1}">${i+1}</button>`).join("")}</div>
       </article>`).join("") : `<div class="card empty">Пока нет опубликованных треков. Они появятся здесь, когда у записи в таблице tracks будет status = approved.</div>`;
-    else if(page==="rating") content.innerHTML='<div class="card empty">Рейтинг появится после подключения подсчёта голосов.</div>';
+    } else if(page==="rating") content.innerHTML='<div class="card empty">Рейтинг появится после подключения подсчёта голосов.</div>';
     else if(page==="live"){
       const current = liveQueue.find(x=>x.status==="playing") || (liveSession?.current_queue_id ? liveQueue.find(x=>String(x.id)===String(liveSession.current_queue_id)) : null);
       const waiting = liveQueue.filter(x=>x.status!=="playing");
