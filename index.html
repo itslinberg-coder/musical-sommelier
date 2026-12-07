@@ -142,6 +142,11 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
       .on("postgres_changes",{event:"*",schema:"public",table:"live_sessions"},loadLive)
       .on("postgres_changes",{event:"*",schema:"public",table:"live_queue"},loadLive)
       .subscribe();
+    db.channel("track-updates")
+      .on("postgres_changes",{event:"*",schema:"public",table:"tracks"},loadTracks)
+      .subscribe();
+    // Резервное обновление ленты, если Realtime не включён в настройках Supabase.
+    setInterval(() => { if (page === "feed") loadTracks(); }, 15000);
   }
 })();
 </script></body></html>
