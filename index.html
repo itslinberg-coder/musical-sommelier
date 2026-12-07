@@ -21,6 +21,7 @@ body{background:radial-gradient(ellipse at 12% -8%,#29351b55 0,transparent 38%),
 .top{margin:5px 0 27px}
 .brand{font-size:17px;letter-spacing:1.15px}
 .avatar{background:linear-gradient(145deg,#d5ff75,#7b9d36);color:#111;box-shadow:0 0 24px #c5ff452b}
+.avatar{position:relative;overflow:hidden;flex:0 0 40px;border:1px solid #ffffff24}.avatar.has-photo{background:#292932}.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}.profile-avatar{width:46px;height:46px;flex-basis:46px;font-size:17px}
 .eyebrow{font-size:10px;letter-spacing:2.4px;font-weight:850;color:#c5ff45}
 h1{font-size:32px;letter-spacing:-1.25px;line-height:1.06;max-width:440px;margin:12px 0}
 .sub{font-size:13px;line-height:1.55;max-width:420px;color:#a5a9b3}
@@ -190,7 +191,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
 
 </style></head><body>
 <main class="app">
-<header class="top"><div class="brand">МУЗЫКАЛЬНЫЙ <span>СОМЕЛЬЕ</span></div><div class="avatar" id="avatar">♪</div></header>
+<header class="top"><div class="brand">МУЗЫКАЛЬНЫЙ <span>СОМЕЛЬЕ</span></div><div class="avatar" id="avatar">?</div></header>
 <div class="eyebrow">ТВОЯ МУЗЫКАЛЬНАЯ СЦЕНА</div><h1 id="heading">Слушаем. Оцениваем.</h1><p class="sub" id="sub">Открывай новые треки и решай, кто сегодня звучит громче.</p>
 <section id="content"></section><div class="status" id="status">Подключаем базу…</div>
 </main>
@@ -206,7 +207,9 @@ audio::-webkit-media-controls-panel{background:#252a20}
   const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
   const user = tg?.initDataUnsafe?.user;
   const isAdmin = String(user?.id || "") === "8730279625";
-  document.getElementById("avatar").textContent = user?.first_name?.[0]?.toUpperCase() || "♪";
+  const avatarInitial = (user?.first_name || user?.username || "?").trim().charAt(0).toUpperCase() || "?";
+  function avatarHTML(extraClass=""){const photo=user?.photo_url;return '<div class="avatar '+extraClass+' '+(photo?'has-photo':'')+'"><span>'+safe(avatarInitial)+'</span>'+(photo?'<img src="'+safe(photo)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove();this.parentElement.classList.remove(\'has-photo\')">':'')+'</div>';}
+  const headerAvatar=document.getElementById("avatar");headerAvatar.classList.toggle("has-photo",!!user?.photo_url);headerAvatar.innerHTML='<span>'+safe(avatarInitial)+'</span>'+(user?.photo_url?'<img src="'+safe(user.photo_url)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove();this.parentElement.classList.remove(\'has-photo\')">':'');
   let tracks = [], ratingSummaries = {}, trackComments = {}, liveQueue = [], liveSession = null, page = "feed", trackLoadVersion = 0;
   const content = document.getElementById("content"), status = document.getElementById("status");
   const safe = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -321,7 +324,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
         <div class="live-head" style="margin:22px 2px 12px"><b>Очередь треков</b><span class="muted">${waiting.length} ожидают</span></div>
         <div class="queue">${waiting.length ? waiting.map((x,i)=>`<div class="queue-item"><div class="queue-num">${String(i+1).padStart(2,"0")}</div><div class="info"><b>${safe(x.track_title)}</b><small>${safe(x.artist || x.username || "Участник")}</small></div><span class="queue-state">ОЖИДАЕТ</span></div>`).join("") : '<div class="card empty">Очередь пока пуста</div>'}</div>
         <p class="hint" style="font-size:11px;margin:14px 3px">Очередь обновляется из Supabase. Управление эфиром доступно только через защищённые действия администратора.</p>`;
-    } else content.innerHTML=`<div class="card"><div class="track"><div class="avatar">${safe(user?.first_name?.[0] || "♪")}</div><div><b>${safe(user?.first_name || "Гость")}</b><small class="hint">${user?.username ? "@"+safe(user.username) : "Участник"}</small></div></div><p class="hint">Уведомления о новых оценках пока не подключены.</p></div>`;
+    } else content.innerHTML=`<div class="card"><div class="track">${avatarHTML("profile-avatar")}<div><b>${safe(user?.first_name || "Гость")}</b><small class="hint">${user?.username ? "@"+safe(user.username) : "Участник"}</small></div></div><p class="hint">Уведомления о новых оценках пока не подключены.</p></div>`;
     setupAudioPlayers(content);
   }
   async function loadTracks(){
