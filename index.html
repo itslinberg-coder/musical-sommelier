@@ -286,16 +286,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
       status.textContent = "Трек опубликован и добавлен в ленту.";
       tg?.HapticFeedback?.notificationOccurred("success");
       if (enableNotifications) {
-        tg?.showPopup?.({
-          title: "Трек опубликован!",
-          message: "Сейчас откроется бот. Нажми Start, чтобы разрешить ему присылать сообщения, когда твои треки оценивают.",
-          buttons: [{id:"open_bot",type:"default",text:"Открыть бота"},{type:"cancel",text:"Позже"}]
-        }, buttonId => {
-          if (buttonId === "open_bot") tg?.openTelegramLink?.("https://t.me/music_sommelier_bot?start=notify");
-        });
-        if (typeof tg?.showPopup !== "function") {
-          tg?.showAlert?.("Трек опубликован! Открой @music_sommelier_bot и нажми Start, чтобы получать уведомления.");
-        }
+        tg?.openTelegramLink?.("https://t.me/music_sommelier_bot?start=notify");
       } else {
         tg?.showAlert?.("Трек опубликован! Он уже в общей ленте.");
       }
@@ -325,9 +316,16 @@ audio::-webkit-media-controls-panel{background:#252a20}
       return;
     }
     const askForNotifications = () => {
-      const message = "Хочешь получать сообщения в Telegram, когда я лично оцениваю твои треки? После загрузки откроем бота. Чтобы разрешить сообщения, нужно нажать Start. Можно отказаться, загрузка всё равно продолжится.";
-      if (typeof tg?.showConfirm === "function") {
-        tg.showConfirm(message, accepted => uploadTrack(form, button, file, accepted));
+      const message = "Хочешь получать уведомления в Telegram, когда твой трек оценят?";
+      if (typeof tg?.showPopup === "function") {
+        tg.showPopup({
+          title: "Уведомления",
+          message,
+          buttons: [
+            {id:"yes",type:"default",text:"Да"},
+            {id:"no",type:"cancel",text:"Нет"}
+          ]
+        }, buttonId => uploadTrack(form, button, file, buttonId === "yes"));
       } else {
         const accepted = window.confirm(message);
         uploadTrack(form, button, file, accepted);
