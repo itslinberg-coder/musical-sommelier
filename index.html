@@ -92,6 +92,20 @@ audio::-webkit-media-controls-panel{background:#252a20}
  audio::-webkit-media-controls-panel{background:#34373d}
  .live-box,.live-now{background:#17191e;border-color:#ffffff12}
 
+
+/* CUSTOM SOMMELIER PLAYER */
+.custom-player{display:flex;align-items:center;gap:13px;margin-top:14px;padding:12px 13px;border:1px solid #ffffff12;border-radius:17px;background:linear-gradient(115deg,#20251b,#17191f 72%);box-shadow:inset 0 1px #ffffff08}
+.audio-engine{display:none!important}
+.play-button{flex:0 0 43px;width:43px;height:43px;border:0;border-radius:50%;display:grid;place-items:center;padding:0 0 0 2px;background:var(--accent);color:#10120c;font-size:17px;font-weight:900;box-shadow:0 0 22px #c5ff4524;transition:transform .15s,box-shadow .15s}
+.play-button:active{transform:scale(.94)}
+.custom-player.is-playing .play-button{padding:0;background:#303b22;color:var(--accent);border:1px solid #c5ff4566;box-shadow:0 0 18px #c5ff4518}
+.player-main{flex:1;min-width:0}
+.player-progress-row{display:flex;justify-content:space-between;margin:0 1px 7px;color:#a6ac9c;font-size:10px;font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.seekbar{display:block;width:100%;height:4px;margin:0;padding:0;border:0;border-radius:99px;outline:none;appearance:none;-webkit-appearance:none;background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--progress,0%),#41453d var(--progress,0%),#41453d 100%);cursor:pointer}
+.seekbar::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border:2px solid #171a13;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px #c5ff4540}
+.seekbar::-moz-range-thumb{width:8px;height:8px;border:2px solid #171a13;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px #c5ff4540}
+.player-mark{width:25px;text-align:center;color:#8d9d6d;font-size:17px;opacity:.8}
+
 </style></head><body>
 <main class="app">
 <header class="top"><div class="brand">МУЗЫКАЛЬНЫЙ <span>СОМЕЛЬЕ</span></div><div class="avatar" id="avatar">♪</div></header>
@@ -119,7 +133,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
   const safe = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function trackCardHTML(t){return `<article class="card" data-track-card="${safe(t.id)}">
         <div class="track"><div class="info"><b>${safe(t.title)}</b><small class="hint">Автор: ${t.author_username ? "@"+safe(t.author_username) : "без Telegram-ника"}</small></div></div>
-        ${t.audio_url ? `<div class="player-shell"><audio controls preload="none" src="${safe(t.audio_url)}"></audio></div>` : ""}
+        ${t.audio_url ? `<div class="custom-player" data-audio-player><audio class="audio-engine" preload="none" src="${safe(t.audio_url)}"></audio><button class="play-button" type="button" data-player-toggle aria-label="Воспроизвести">▶</button><div class="player-main"><div class="player-progress-row"><span data-player-current>0:00</span><span data-player-duration>0:00</span></div><input class="seekbar" type="range" min="0" max="0" step="0.1" value="0" data-player-seek aria-label="Перемотка трека"></div><span class="player-mark">♪</span></div>` : ""}
         <div class="hint" data-rating-summary="${safe(t.id)}" style="margin:8px 2px 2px;font-size:12px">⭐ ${ratingSummaries[t.id] ? Number(ratingSummaries[t.id].avg_score).toFixed(1)+"/10 · "+ratingSummaries[t.id].votes_count+" оценок" : "Пока нет оценок"}</div>
         ${isAdmin ? `<button class="admin-delete" type="button" title="Удалить трек" aria-label="Удалить трек" data-delete-track="${safe(t.id)}">🗑</button>` : ""}
         ${Number(t.user_id)!==Number(user?.id) ? `<button class="rate-toggle" type="button" data-rating-toggle="${safe(t.id)}"><span>Оценить трек</span><span>＋</span></button>
@@ -129,6 +143,46 @@ audio::-webkit-media-controls-panel{background:#252a20}
           <div class="rating-result" data-rating-result="${safe(t.id)}" aria-live="polite"></div>
         </div>` : `<div class="hint" style="margin-top:12px">Это твой трек. Себя не оцениваем 🙂</div>`}
       </article>`;}
+
+  function playerTime(value){
+    if(!Number.isFinite(value)||value<0)return "0:00";
+    const seconds=Math.floor(value);
+    return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+  }
+  function updatePlayer(player){
+    const audio=player.querySelector("audio");
+    if(!audio)return;
+    const seek=player.querySelector("[data-player-seek]");
+    const current=player.querySelector("[data-player-current]");
+    const duration=player.querySelector("[data-player-duration]");
+    const total=Number.isFinite(audio.duration)?audio.duration:0;
+    const position=Number.isFinite(audio.currentTime)?audio.currentTime:0;
+    if(current)current.textContent=playerTime(position);
+    if(duration)duration.textContent=playerTime(total);
+    if(seek){
+      seek.max=String(total||0);
+      seek.value=String(Math.min(position,total||0));
+      seek.style.setProperty("--progress",total?((position/total)*100)+"%":"0%");
+    }
+    const playing=!audio.paused&&!audio.ended;
+    player.classList.toggle("is-playing",playing);
+    const button=player.querySelector("[data-player-toggle]");
+    if(button){button.textContent=playing?"Ⅱ":"▶";button.setAttribute("aria-label",playing?"Пауза":"Воспроизвести");}
+  }
+  function setupAudioPlayers(root){
+    root.querySelectorAll("[data-audio-player]").forEach(player=>{
+      if(player.dataset.playerReady)return;
+      const audio=player.querySelector("audio");
+      const seek=player.querySelector("[data-player-seek]");
+      if(!audio)return;
+      player.dataset.playerReady="1";
+      ["loadedmetadata","durationchange","timeupdate","play","pause","ended","emptied"].forEach(eventName=>audio.addEventListener(eventName,()=>updatePlayer(player)));
+      if(seek)seek.addEventListener("input",()=>{
+        if(Number.isFinite(audio.duration)){audio.currentTime=Number(seek.value);updatePlayer(player);}
+      });
+      updatePlayer(player);
+    });
+  }
   function syncFeed(){
     if(page!=="feed")return;
     const form=content.querySelector("#uploadForm");
@@ -159,6 +213,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
       emptyNode.textContent="Пока нет опубликованных треков. Они появятся здесь, когда у записи в таблице tracks будет status = approved.";
       content.appendChild(emptyNode);
     }
+    setupAudioPlayers(content);
   }
   function render(){
     document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
@@ -181,12 +236,13 @@ audio::-webkit-media-controls-panel{background:#252a20}
         <div class="live-head"><span class="tag">МУЗЫКАЛЬНОЕ СООБЩЕСТВО</span><span class="live-badge" id="liveBadge">${liveSession?.is_live ? "● ПРЯМОЙ ЭФИР" : "● ЭФИР ОСТАНОВЛЕН"}</span></div>
         <div class="live-box"><div class="tag">ВЕДУЩИЙ ЭФИРА</div><b style="display:block;margin-top:10px">${safe(liveSession?.admin_name || "Администратор")}</b><small class="muted">Общая очередь сообщества</small></div>
         <div class="live-now"><div class="tag">♫ СЕЙЧАС ИГРАЕТ</div>
-          ${current ? `<div class="live-track"><div class="live-cover" aria-hidden="true"></div><div class="info"><b>${safe(current.track_title)}</b><small>${safe(current.artist || current.username || "Участник")}</small></div></div>${current.audio_url ? `<div class="player-shell"><audio controls preload="none" src="${safe(current.audio_url)}"></audio></div>` : ""}` : '<div class="empty">Сейчас ничего не играет</div>'}
+          ${current ? `<div class="live-track"><div class="live-cover" aria-hidden="true"></div><div class="info"><b>${safe(current.track_title)}</b><small>${safe(current.artist || current.username || "Участник")}</small></div></div>${current.audio_url ? `<div class="custom-player" data-audio-player><audio class="audio-engine" preload="none" src="${safe(current.audio_url)}"></audio><button class="play-button" type="button" data-player-toggle aria-label="Воспроизвести">▶</button><div class="player-main"><div class="player-progress-row"><span data-player-current>0:00</span><span data-player-duration>0:00</span></div><input class="seekbar" type="range" min="0" max="0" step="0.1" value="0" data-player-seek aria-label="Перемотка трека"></div><span class="player-mark">♪</span></div>` : ""}` : '<div class="empty">Сейчас ничего не играет</div>'}
         </div>
         <div class="live-head" style="margin:22px 2px 12px"><b>Очередь треков</b><span class="muted">${waiting.length} ожидают</span></div>
         <div class="queue">${waiting.length ? waiting.map((x,i)=>`<div class="queue-item"><div class="queue-num">${String(i+1).padStart(2,"0")}</div><div class="info"><b>${safe(x.track_title)}</b><small>${safe(x.artist || x.username || "Участник")}</small></div><span class="queue-state">ОЖИДАЕТ</span></div>`).join("") : '<div class="card empty">Очередь пока пуста</div>'}</div>
         <p class="hint" style="font-size:11px;margin:14px 3px">Очередь обновляется из Supabase. Управление эфиром доступно только через защищённые действия администратора.</p>`;
     } else content.innerHTML=`<div class="card"><div class="track"><div class="avatar">${safe(user?.first_name?.[0] || "♪")}</div><div><b>${safe(user?.first_name || "Гость")}</b><small class="hint">${user?.username ? "@"+safe(user.username) : "Участник"}</small></div></div><p class="hint">Получай сообщения в Telegram, когда твои треки оценивают.</p><button class="btn primary" type="button" data-notify-start style="width:100%;margin-top:8px">🔔 Включить уведомления</button><small class="hint" style="display:block;margin-top:10px">Нажми кнопку, открой бота и отправь команду Start. Без этого Telegram не разрешает боту писать первым.</small></div>`;
+    setupAudioPlayers(content);
   }
   async function loadTracks(){
     const loadVersion=++trackLoadVersion;
@@ -307,6 +363,17 @@ audio::-webkit-media-controls-panel{background:#252a20}
   document.addEventListener("input",e=>{const slider=e.target.closest("[data-criterion]");if(slider){const output=slider.closest(".criterion").querySelector(".criterion-value");if(output)output.textContent=slider.value+"/10";}});
   document.addEventListener("click",async e=>{
     const tab=e.target.closest("[data-page]"); if(tab){page=tab.dataset.page;render();if(page==="live")loadLive();return;}
+    const playerButton=e.target.closest("[data-player-toggle]");
+    if(playerButton){
+      const player=playerButton.closest("[data-audio-player]");
+      const audio=player?.querySelector("audio");
+      if(!audio)return;
+      if(audio.paused){
+        document.querySelectorAll("[data-audio-player] audio").forEach(other=>{if(other!==audio)other.pause();});
+        audio.play().catch(error=>{console.warn("Audio playback:",error);status.textContent="Не удалось воспроизвести этот аудиофайл.";});
+      }else audio.pause();
+      return;
+    }
     const deleteButton=e.target.closest("[data-delete-track]");
     if(deleteButton){
       const trackId=deleteButton.dataset.deleteTrack;
