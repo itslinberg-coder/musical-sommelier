@@ -566,8 +566,11 @@ audio::-webkit-media-controls-panel{background:#252a20}
     db.channel("track-updates")
       .on("postgres_changes",{event:"*",schema:"public",table:"tracks"},loadTracks)
       .subscribe();
-    // Резервное обновление ленты, если Realtime не включён в настройках Supabase.
-    setInterval(() => { if (page === "feed") loadTracks(); }, 15000);
+    // Резервная проверка на случай потери Realtime: раз в 90 секунд,
+    // только когда лента открыта и вкладка приложения видима.
+    setInterval(() => {
+      if (page === "feed" && document.visibilityState === "visible") loadTracks();
+    }, 90000);
   }
 })();
 </script></body></html>
