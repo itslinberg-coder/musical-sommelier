@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Музыкальный сомелье — Live</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101014;color:#fff;
+ font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+ padding:20px 16px 40px;
+}
+.app{max-width:520px;margin:auto}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.logo{font-weight:900;letter-spacing:2px;font-size:13px}
+.logo span{color:#c8ff4d}
+.live{background:#ff33331c;color:#ff6666;padding:8px 12px;border-radius:20px;font-size:11px}
+h1{font-size:32px;margin:10px 0}
+.sub{color:#999;font-size:13px}
+.admin{
+ background:linear-gradient(130deg,#282b20,#19191f);
+ border:1px solid #ffffff15;border-radius:22px;
+ padding:20px;margin-top:22px;
+}
+.admin-top{display:flex;justify-content:space-between;align-items:center}
+.admin-label{font-size:11px;color:#c8ff4d;letter-spacing:1px}
+.avatar{width:44px;height:44px;background:#c8ff4d;color:#111;
+ border-radius:15px;display:grid;place-items:center;font-weight:900}
+.admin-name{font-weight:bold;margin-top:12px}
+.admin-desc{font-size:12px;color:#aaa;margin-top:5px}
+.playing{
+ margin-top:15px;padding:20px;border-radius:22px;
+ background:#1b1b22;border:1px solid #ffffff12;
+}
+.tag{color:#c8ff4d;font-size:10px;letter-spacing:1px;font-weight:bold}
+.track{display:flex;gap:14px;align-items:center;margin-top:15px}
+.cover{
+ width:65px;height:65px;border-radius:17px;
+ background:linear-gradient(135deg,#c8ff4d,#536d24);
+ display:grid;place-items:center;color:#151515;font-size:27px;
+}
+.track-title{font-size:17px;font-weight:bold}
+.artist{color:#999;font-size:12px;margin-top:6px}
+.progress{height:5px;background:#38383e;border-radius:10px;margin-top:20px;overflow:hidden}
+.progress div{width:38%;height:100%;background:#c8ff4d}
+.time{display:flex;justify-content:space-between;color:#888;font-size:10px;margin-top:7px}
+.controls{display:flex;justify-content:center;gap:13px;margin-top:20px}
+button{
+ border:0;cursor:pointer;font-weight:bold;
+}
+.control{
+ width:45px;height:45px;border-radius:15px;
+ background:#303038;color:#fff;font-size:17px;
+}
+.main-control{background:#c8ff4d;color:#111;width:58px;height:50px;border-radius:16px;font-size:19px}
+.section{display:flex;justify-content:space-between;align-items:center;margin:29px 2px 14px}
+.section h2{font-size:19px;margin:0}
+.count{color:#999;font-size:11px}
+.queue{display:grid;gap:10px}
+.item{
+ background:#1b1b22;border:1px solid #ffffff10;
+ border-radius:17px;padding:13px;display:flex;align-items:center;gap:12px;
+}
+.number{
+ width:35px;height:35px;border-radius:12px;background:#292930;
+ display:grid;place-items:center;color:#aaa;font-size:12px;font-weight:bold;
+}
+.item.active{border-color:#c8ff4d66;background:#22251c}
+.item.active .number{background:#c8ff4d;color:#111}
+.info{flex:1;min-width:0}
+.name{font-size:13px;font-weight:bold}
+.song{font-size:11px;color:#999;margin-top:5px}
+.state{font-size:10px;color:#999}
+.active .state{color:#c8ff4d}
+.admin-panel{
+ margin-top:25px;background:#202027;padding:17px;border-radius:20px;
+ border:1px solid #ffffff12;
+}
+.admin-panel h3{margin:0 0 5px;font-size:15px}
+.admin-panel p{margin:0 0 15px;color:#999;font-size:11px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.action{
+ padding:14px 8px;border-radius:13px;background:#303038;color:white;
+ font-size:12px;
+}
+.action.primary{background:#c8ff4d;color:#111}
+.action.stop{color:#ff7777}
+.notice{
+ margin-top:16px;padding:13px;border-radius:14px;
+ background:#ffffff08;color:#888;font-size:11px;line-height:1.5;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+ <div class="header">
+  <div class="logo">♫ MUSIC <span>SOMMELIER</span></div>
+  <div class="live" id="liveBadge">● ПРЯМОЙ ЭФИР</div>
+ </div>
+
+ <div class="sub">МУЗЫКАЛЬНОЕ СООБЩЕСТВО</div>
+ <h1>Прямой эфир</h1>
+ <div class="sub">Сейчас звучит музыка участников сообщества.</div>
+
+ <div class="admin">
+  <div class="admin-top">
+   <div class="admin-label">ВЕДУЩИЙ ЭФИРА</div>
+   <div class="avatar">A</div>
+  </div>
+  <div class="admin-name">Администратор</div>
+  <div class="admin-desc">Главный ведущий · Управление очередью</div>
+ </div>
+
+ <div class="playing">
+  <div class="tag" id="playingLabel">♫ СЕЙЧАС ИГРАЕТ</div>
+  <div class="track">
+   <div class="cover">♫</div>
+   <div>
+    <div class="track-title" id="trackTitle">Ночной город</div>
+    <div class="artist" id="trackArtist">Участник №1 · Demo Track</div>
+   </div>
+  </div>
+  <div class="progress"><div id="progressBar"></div></div>
+  <div class="time"><span id="elapsed">0:00</span><span>Демо-плеер</span></div>
+  <div class="controls">
+   <button class="control" onclick="previous()">⏮</button>
+   <button class="main-control" id="playBtn" onclick="togglePlay()">▶</button>
+   <button class="control" onclick="next()">⏭</button>
+  </div>
+ </div>
+
+ <div class="section">
+  <h2>Очередь треков</h2>
+  <div class="count" id="queueCount">3 УЧАСТНИКА</div>
+ </div>
+ <div class="queue" id="queue"></div>
+
+ <div class="admin-panel">
+  <h3>Управление эфиром</h3>
+  <p>Эти кнопки доступны только администратору в полной версии.</p>
+  <div class="actions">
+   <button class="action primary" onclick="next()">⏭ Следующий трек</button>
+   <button class="action" onclick="togglePlay()" id="adminPlay">▶ Старт / Пауза</button>
+   <button class="action" onclick="addDemo()">＋ Добавить демо-трек</button>
+   <button class="action stop" onclick="stopLive()">■ Завершить эфир</button>
+  </div>
+ </div>
+
+ <div class="notice">
+  Это демонстрационный макет. Управление очередью работает только на этом устройстве.
+  В полной версии очередь будет общей для всех участников и будет обновляться в реальном времени.
+ </div>
+
+</div>
+
+<script>
+const tracks=[
+ {name:"Ночной город",artist:"Участник №1"},
+ {name:"Без тормозов",artist:"Участник №2"},
+ {name:"После полуночи",artist:"Участник №3"}
+];
+let current=0;
+let playing=false;
+let seconds=0;
+let timer=null;
+
+function render(){
+ const t=tracks[current];
+ document.getElementById("trackTitle").textContent=t.name;
+ document.getElementById("trackArtist").textContent=t.artist;
+ document.getElementById("queueCount").textContent=tracks.length+" УЧАСТНИКА";
+ document.getElementById("queue").innerHTML=tracks.map((x,i)=>`
+ <div class="item ${i===current?"active":""}">
+  <div class="number">${String(i+1).padStart(2,"0")}</div>
+  <div class="info">
+   <div class="name">${x.name}</div>
+   <div class="song">${x.artist}</div>
+  </div>
+  <div class="state">${i===current?"● СЕЙЧАС":i<current?"✓ ИГРАЛ":"ОЖИДАЕТ"}</div>
+ </div>`).join("");
+ document.getElementById("elapsed").textContent=
+  Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+ document.getElementById("progressBar").style.width=(seconds%100)+"%";
+}
+function togglePlay(){
+ playing=!playing;
+ document.getElementById("playBtn").textContent=playing?"Ⅱ":"▶";
+ document.getElementById("adminPlay").textContent=playing?"Ⅱ Пауза":"▶ Старт / Пауза";
+ if(playing){
+  timer=setInterval(()=>{seconds++;render()},1000);
+ }else clearInterval(timer);
+}
+function next(){
+ if(current<tracks.length-1){current++;seconds=0;render()}
+ else {playing=false;clearInterval(timer);document.getElementById("playBtn").textContent="▶";alert("Очередь закончилась!")}
+}
+function previous(){if(current>0){current--;seconds=0;render()}}
+function addDemo(){
+ tracks.push({name:"Новый демо-трек",artist:"Новый участник"});
+ render();
+}
+function stopLive(){
+ playing=false;clearInterval(timer);seconds=0;
+ document.getElementById("playBtn").textContent="▶";
+ document.getElementById("playingLabel").textContent="ЭФИР ЗАВЕРШЁН";
+ document.getElementById("liveBadge").textContent="● ЭФИР ОСТАНОВЛЕН";
+ render();
+}
+render();
+</script>
+</body>
+</html>
