@@ -90,11 +90,7 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
     document.getElementById("sub").textContent=headings[page][1];
     if(page==="feed"){
       const uploadCard = '<form id="uploadForm" class="card upload-form"><b>Опубликовать трек</b><label>Аудиофайл · до 20 МБ<input name="audio" type="file" accept="audio/*,audio/mp4,audio/x-m4a,audio/m4a,.mp3,.wav,.m4a,.aac,.ogg,.flac" required></label><button type="submit">Опубликовать</button><small class="muted">Название берётся из имени MP3-, WAV- или M4A-файла без расширения. Если название определить нельзя — будет project 1. Автор определяется по Telegram-нику автоматически.</small></form>';
-      content.innerHTML = uploadCard + (tracks.length ? tracks.map(trackCardHTML)}
-          <button class="rate-submit" type="button" data-submit-rating="${safe(t.id)}">Подвести итог</button>
-          <div class="rating-result" data-rating-result="${safe(t.id)}" aria-live="polite"></div>
-        </div>
-      </article>`).join("") : `<div class="card empty feed-empty">Пока нет опубликованных треков. Они появятся здесь, когда у записи в таблице tracks будет status = approved.</div>`);
+      content.innerHTML = uploadCard + (tracks.length ? tracks.map(trackCardHTML).join("") : `<div class="card empty feed-empty">Пока нет опубликованных треков. Они появятся здесь, когда у записи в таблице tracks будет status = approved.</div>`);
     } else if(page==="rating") content.innerHTML='<div class="card empty">Рейтинг появится после подключения подсчёта голосов.</div>';
     else if(page==="live"){
       const current = liveQueue.find(x=>x.status==="playing") || (liveSession?.current_queue_id ? liveQueue.find(x=>String(x.id)===String(liveSession.current_queue_id)) : null);
