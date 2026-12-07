@@ -34,19 +34,20 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
   const user = tg?.initDataUnsafe?.user;
   const isAdmin = String(user?.id || "") === "8730279625";
   document.getElementById("avatar").textContent = user?.first_name?.[0]?.toUpperCase() || "♪";
-  let tracks = [], liveQueue = [], liveSession = null, page = "feed", trackLoadVersion = 0;
+  let tracks = [], ratingSummaries = {}, liveQueue = [], liveSession = null, page = "feed", trackLoadVersion = 0;
   const content = document.getElementById("content"), status = document.getElementById("status");
   const safe = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function trackCardHTML(t){return `<article class="card" data-track-card="${safe(t.id)}">
         <div class="track"><div class="cover">🎵</div><div class="info"><b>${safe(t.title)}</b><small class="hint">Автор: ${t.author_username ? "@"+safe(t.author_username) : "без Telegram-ника"}</small></div></div>
         ${t.audio_url ? `<audio controls preload="none" src="${safe(t.audio_url)}"></audio>` : ""}
+        <div class="hint" data-rating-summary="${safe(t.id)}" style="margin:8px 2px 2px;font-size:12px">⭐ ${ratingSummaries[t.id] ? Number(ratingSummaries[t.id].avg_score).toFixed(1)+"/10 · "+ratingSummaries[t.id].votes_count+" оценок" : "Пока нет оценок"}</div>
         ${isAdmin ? `<button class="admin-delete" type="button" title="Удалить трек" aria-label="Удалить трек" data-delete-track="${safe(t.id)}">🗑</button>` : ""}
-        <button class="rate-toggle" type="button" data-rating-toggle="${safe(t.id)}"><span>Оценить трек</span><span>＋</span></button>
+        ${Number(t.user_id)!==Number(user?.id) ? `<button class="rate-toggle" type="button" data-rating-toggle="${safe(t.id)}"><span>Оценить трек</span><span>＋</span></button>
         <div class="rating-panel" data-rating-panel="${safe(t.id)}">
         ${[["Звучание","sound"],["Вокал / исполнение","performance"],["Бит и аранжировка","arrangement"],["Атмосфера и эмоции","emotion"],["Оригинальность","originality"]].map(([label,key])=>`<label class="criterion"><span class="criterion-head"><span>${label}</span><b class="criterion-value">5/10</b></span><input type="range" min="1" max="10" step="1" value="5" data-criterion="${key}"><span class="range-ends"><span>1 · слабо</span><span>10 · топ</span></span></label>`).join("")}
           <button class="rate-submit" type="button" data-submit-rating="${safe(t.id)}">Подвести итог</button>
           <div class="rating-result" data-rating-result="${safe(t.id)}" aria-live="polite"></div>
-        </div>
+        </div>` : `<div class="hint" style="margin-top:12px">Это твой трек. Себя не оцениваем 🙂</div>`}
       </article>`;}
   function syncFeed(){
     if(page!=="feed")return;
@@ -91,7 +92,7 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
     if(page==="feed"){
       const uploadCard = '<form id="uploadForm" class="card upload-form"><b>Опубликовать трек</b><label>Аудиофайл · до 20 МБ<input name="audio" type="file" accept="audio/*,audio/mp4,audio/x-m4a,audio/m4a,.mp3,.wav,.m4a,.aac,.ogg,.flac" required></label><button type="submit">Опубликовать</button><small class="muted">Название берётся из имени MP3-, WAV- или M4A-файла без расширения. Если название определить нельзя — будет project 1. Автор определяется по Telegram-нику автоматически.</small></form>';
       content.innerHTML = uploadCard + (tracks.length ? tracks.map(trackCardHTML).join("") : `<div class="card empty feed-empty">Пока нет опубликованных треков. Они появятся здесь, когда у записи в таблице tracks будет status = approved.</div>`);
-    } else if(page==="rating") content.innerHTML='<div class="card empty">Рейтинг появится после подключения подсчёта голосов.</div>';
+    } else if(page==="rating") { const ranked=tracks.filter(t=>ratingSummaries[t.id]).sort((a,b)=>Number(ratingSummaries[b.id].avg_score)-Number(ratingSummaries[a.id].avg_score)||Number(ratingSummaries[b.id].votes_count)-Number(ratingSummaries[a.id].votes_count)); content.innerHTML=ranked.length ? ranked.map((t,i)=>`<div class="card"><div class="track"><div class="cover">${i===0?"🏆":i+1}</div><div class="info"><b>${safe(t.title)}</b><small class="hint">Автор: ${t.author_username?"@"+safe(t.author_username):"без Telegram-ника"}</small></div><b style="color:var(--accent);white-space:nowrap">${Number(ratingSummaries[t.id].avg_score).toFixed(1)}/10</b></div><small class="hint">${ratingSummaries[t.id].votes_count} оценок</small></div>`).join("") : '<div class="card empty">Пока никто не оценил треки. Будь первым!</div>'; }
     else if(page==="live"){
       const current = liveQueue.find(x=>x.status==="playing") || (liveSession?.current_queue_id ? liveQueue.find(x=>String(x.id)===String(liveSession.current_queue_id)) : null);
       const waiting = liveQueue.filter(x=>x.status!=="playing");
@@ -112,7 +113,7 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
     status.textContent="Загружаем данные из Supabase…";
     const {data,error}=await db.from("tracks").select("id,user_id,title,artist,audio_url").eq("status","approved").order("created_at",{ascending:false});
     if(error){console.error(error);status.textContent="Ошибка Supabase: "+error.message;return;}
-    const rows=data||[];const ids=[...new Set(rows.map(t=>t.user_id).filter(Boolean))];let authors={};if(ids.length){const {data:profiles,error:profileError}=await db.from("profiles").select("id,username").in("id",ids);if(profileError)console.warn("Track authors:",profileError.message);else (profiles||[]).forEach(p=>{authors[p.id]=p.username;});}if(loadVersion!==trackLoadVersion)return;tracks=rows.map(t=>({...t,author_username:authors[t.user_id]||null}));status.textContent="Supabase подключён · треков: "+tracks.length;if(page==="feed")syncFeed();else render();
+    const rows=data||[];const ids=[...new Set(rows.map(t=>t.user_id).filter(Boolean))];let authors={};if(ids.length){const {data:profiles,error:profileError}=await db.from("profiles").select("id,username").in("id",ids);if(profileError)console.warn("Track authors:",profileError.message);else (profiles||[]).forEach(p=>{authors[p.id]=p.username;});}ratingSummaries={};const trackIds=rows.map(t=>t.id);if(trackIds.length){const {data:ratings,error:ratingsError}=await db.from("track_rating_summary").select("*").in("track_id",trackIds);if(ratingsError)console.warn("Rating summary:",ratingsError.message);else (ratings||[]).forEach(r=>{ratingSummaries[r.track_id]=r;});}if(loadVersion!==trackLoadVersion)return;tracks=rows.map(t=>({...t,author_username:authors[t.user_id]||null}));status.textContent="Supabase подключён · треков: "+tracks.length;if(page==="feed")syncFeed();else render();
   }
   async function loadLive(){
     if(!db)return;
@@ -197,7 +198,7 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
     }
   }
   document.addEventListener("input",e=>{const slider=e.target.closest("[data-criterion]");if(slider){const output=slider.closest(".criterion").querySelector(".criterion-value");if(output)output.textContent=slider.value+"/10";}});
-  document.addEventListener("click",e=>{
+  document.addEventListener("click",async e=>{
     const tab=e.target.closest("[data-page]"); if(tab){page=tab.dataset.page;render();if(page==="live")loadLive();return;}
     const deleteButton=e.target.closest("[data-delete-track]");
     if(deleteButton){
@@ -209,7 +210,7 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
       ask("Удалить этот трек и все его оценки? Действие нельзя отменить.");
       return;
     }
-    const submitRating=e.target.closest("[data-submit-rating]"); if(submitRating){const panel=content.querySelector(`[data-rating-panel="${submitRating.dataset.submitRating}"]`);const sliders=[...panel.querySelectorAll("[data-criterion]")];const average=sliders.reduce((sum,input)=>sum+Number(input.value),0)/sliders.length;const result=panel.querySelector("[data-rating-result]");result.textContent="Общая оценка: "+average.toFixed(1)+"/10";result.classList.add("show");tg?.HapticFeedback?.notificationOccurred("success");return;}
+    const submitRating=e.target.closest("[data-submit-rating]"); if(submitRating){const panel=content.querySelector(`[data-rating-panel="${submitRating.dataset.submitRating}"]`);const sliders=[...panel.querySelectorAll("[data-criterion]")];const scores=Object.fromEntries(sliders.map(input=>[input.dataset.criterion,Number(input.value)]));const result=panel.querySelector("[data-rating-result]");submitRating.disabled=true;submitRating.textContent="Сохраняем оценку…";try{const {data,error}=await db.functions.invoke("submit-rating",{body:{initData:tg?.initData,track_id:Number(submitRating.dataset.submitRating),scores}});if(error)throw error;if(data?.error)throw new Error(data.error);result.textContent="Оценка сохранена · средняя по треку: "+Number(data.summary.avg_score).toFixed(1)+"/10";result.classList.add("show");if(data.notificationSent)result.textContent+=" · автору отправлено сообщение";else if(data.notificationError)console.warn("Telegram notification:",data.notificationError);tg?.HapticFeedback?.notificationOccurred("success");await loadTracks();}catch(error){console.error("Rating submit:",error);result.textContent=error.message||"Не удалось сохранить оценку";result.classList.add("show");tg?.HapticFeedback?.notificationOccurred("error");}finally{submitRating.disabled=false;submitRating.textContent="Подвести итог";}return;}
     const toggle=e.target.closest("[data-rating-toggle]"); if(toggle){const panel=content.querySelector(`[data-rating-panel="${toggle.dataset.ratingToggle}"]`);const opened=panel?.classList.toggle("open");toggle.querySelector("span:last-child").textContent=opened?"−":"＋";toggle.querySelector("span:first-child").textContent=opened?"Скрыть оценку":"Оценить трек";tg?.HapticFeedback?.impactOccurred("light");}
   });
   render();loadTracks();loadLive();
