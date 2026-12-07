@@ -47,9 +47,9 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
     document.getElementById("heading").textContent=headings[page][0];
     document.getElementById("sub").textContent=headings[page][1];
     if(page==="feed"){
-      const uploadCard = '<form id="uploadForm" class="card upload-form"><b>Отправить трек на модерацию</b><label>Название трека<input name="title" maxlength="120" placeholder="Название" required></label><label>Исполнитель<input name="artist" maxlength="120" placeholder="Исполнитель" required></label><label>Аудиофайл · до 20 МБ<input name="audio" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" required></label><button type="submit">Отправить трек</button><small class="muted">Поддерживаются MP3, WAV, M4A, AAC, OGG и FLAC. После проверки трек появится в ленте.</small></form>';
+      const uploadCard = '<form id="uploadForm" class="card upload-form"><b>Опубликовать трек</b><label>Название песни<input name="title" maxlength="120" placeholder="Как называется песня" required></label><label>Исполнитель песни<input name="artist" maxlength="120" placeholder="Кто исполняет песню" required></label><label>Аудиофайл · до 20 МБ<input name="audio" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" required></label><button type="submit">Отправить трек</button><small class="muted">Поддерживаются MP3, WAV, M4A, AAC, OGG и FLAC. Трек сразу появится в общей ленте.</small></form>';
       content.innerHTML = uploadCard + (tracks.length ? tracks.map(t=>`<article class="card">
-        <div class="track"><div class="cover">🎵</div><div class="info"><b>${safe(t.title)}</b><small>${safe(t.artist || "Неизвестный исполнитель")}</small></div></div>
+        <div class="track"><div class="cover">🎵</div><div class="info"><b>${safe(t.title)}</b><small>${safe(t.artist || "Неизвестный исполнитель")}</small><small class="hint">Автор: ${t.author_username ? "@"+safe(t.author_username) : "без Telegram-ника"}</small></div></div>
         ${t.audio_url ? `<audio controls preload="none" src="${safe(t.audio_url)}"></audio>` : ""}
         <p class="hint">Оцени трек от 1 до 10</p><div class="scores" data-track="${safe(t.id)}">${Array.from({length:10},(_,i)=>`<button class="score" data-score="${i+1}">${i+1}</button>`).join("")}</div>
       </article>`).join("") : `<div class="card empty">Пока нет опубликованных треков. Они появятся здесь, когда у записи в таблице tracks будет status = approved.</div>`);
@@ -71,9 +71,9 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
   async function loadTracks(){
     if(!db){status.textContent="Проверь Project URL и Publishable key.";return;}
     status.textContent="Загружаем данные из Supabase…";
-    const {data,error}=await db.from("tracks").select("id,title,artist,audio_url").eq("status","approved").order("created_at",{ascending:false});
+    const {data,error}=await db.from("tracks").select("id,user_id,title,artist,audio_url").eq("status","approved").order("created_at",{ascending:false});
     if(error){console.error(error);status.textContent="Ошибка Supabase: "+error.message;return;}
-    tracks=data||[];status.textContent="Supabase подключён · треков: "+tracks.length;render();
+    const rows=data||[];const ids=[...new Set(rows.map(t=>t.user_id).filter(Boolean))];let authors={};if(ids.length){const {data:profiles,error:profileError}=await db.from("profiles").select("id,username").in("id",ids);if(profileError)console.warn("Track authors:",profileError.message);else (profiles||[]).forEach(p=>{authors[p.id]=p.username;});}tracks=rows.map(t=>({...t,author_username:authors[t.user_id]||null}));status.textContent="Supabase подключён · треков: "+tracks.length;render();
   }
   async function loadLive(){
     if(!db)return;
@@ -118,9 +118,9 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || ("Ошибка отправки: " + response.status));
       form.reset();
-      status.textContent = "Трек отправлен на модерацию.";
+      status.textContent = "Трек опубликован в общей ленте.";
       tg?.HapticFeedback?.notificationOccurred("success");
-      tg?.showAlert?.("Трек отправлен! После модерации он появится в ленте.");
+      tg?.showAlert?.("Трек опубликован! Он уже в общей ленте.");
     } catch (error) {
       console.error("Track upload:", error);
       status.textContent = error.message || "Не удалось отправить трек.";
