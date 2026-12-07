@@ -328,7 +328,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
         <div class="live-head" style="margin:22px 2px 12px"><b>Очередь треков</b><span class="muted">${waiting.length} ожидают</span></div>
         <div class="queue">${waiting.length ? waiting.map((x,i)=>`<div class="queue-item"><div class="queue-num">${String(i+1).padStart(2,"0")}</div><div class="info"><b>${safe(x.track_title)}</b><small>${safe(x.artist || x.username || "Участник")}</small></div><span class="queue-state">ОЖИДАЕТ</span></div>`).join("") : '<div class="card empty">Очередь пока пуста</div>'}</div>
         <p class="hint" style="font-size:11px;margin:14px 3px">Очередь обновляется из Supabase. Управление эфиром доступно только через защищённые действия администратора.</p>`;
-    } else content.innerHTML=`<div class="card"><div class="track">${avatarHTML("profile-avatar")}<div><b>${safe(user?.first_name || "Гость")}</b><small class="hint">${user?.username ? "@"+safe(user.username) : "Участник"}</small></div></div><p class="hint">Уведомления о новых оценках пока не подключены.</p></div>`;
+    } else if(page==="profile") content.innerHTML=`<div class="card"><div class="track">${avatarHTML("profile-avatar")}<div><b>${safe(user?.first_name || "Гость")}</b><small class="hint">${user?.username ? "@"+safe(user.username) : "Участник"}</small></div></div><p class="hint">Уведомления о новых оценках пока не подключены.</p></div>`;
     setupAudioPlayers(content);
   }
   async function loadTracks(){
