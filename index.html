@@ -276,18 +276,20 @@ audio::-webkit-media-controls-panel{background:#252a20}
     const wanted=new Set(tracks.map(t=>String(t.id)));
     // Удаляем только карточки удалённых треков. Существующие карточки и audio-элементы не перемещаем.
     for(const [id,node] of existing){if(!wanted.has(id))node.remove();}
-    let firstCard=content.querySelector("[data-track-card]");
+    // Синхронизируем порядок карточек с tracks: новые записи всегда сверху.
+    // Перемещаем существующие DOM-узлы, поэтому уже играющие аудио не перезапускаются.
+    let anchor=form.nextSibling;
     for(const track of tracks){
       const id=String(track.id);
-      if(existing.has(id))continue;
-      const holder=document.createElement("div");
-      holder.innerHTML=trackCardHTML(track).trim();
-      const card=holder.firstElementChild;
+      let card=existing.get(id);
+      if(!card){
+        const holder=document.createElement("div");
+        holder.innerHTML=trackCardHTML(track).trim();
+        card=holder.firstElementChild;
+      }
       if(!card)continue;
-      // Новые записи добавляем в начало; уже существующие DOM-узлы остаются на месте.
-      if(firstCard)content.insertBefore(card,firstCard);
-      else content.insertBefore(card,content.querySelector(".feed-empty")||null);
-      firstCard=card;
+      if(card!==anchor)content.insertBefore(card,anchor||content.querySelector(".feed-empty")||null);
+      anchor=card.nextSibling;
     }
     const empty=content.querySelector(".feed-empty");
     if(tracks.length&&empty)empty.remove();
@@ -335,7 +337,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
     const loadVersion=++trackLoadVersion;
     if(!db){status.textContent="Проверь Project URL и Publishable key.";return;}
     status.textContent="Загружаем данные из Supabase…";
-    const {data,error}=await db.from("tracks").select("id,user_id,title,artist,audio_url").eq("status","approved").order("created_at",{ascending:false});
+    const {data,error}=await db.from("tracks").select("id,user_id,title,artist,audio_url").eq("status","approved").order("created_at",{ascending:false}).order("id",{ascending:false});
     if(error){console.error(error);status.textContent="Ошибка Supabase: "+error.message;return;}
     const rows=data||[];const ids=[...new Set(rows.map(t=>t.user_id).filter(Boolean))];let authors={};if(ids.length){const {data:profiles,error:profileError}=await db.from("profiles").select("id,username").in("id",ids);if(profileError)console.warn("Track authors:",profileError.message);else (profiles||[]).forEach(p=>{authors[p.id]=p.username;});}ratingSummaries={};trackComments={};const trackIds=rows.map(t=>t.id);if(trackIds.length){const {data:ratings,error:ratingsError}=await db.from("track_rating_summary").select("*").in("track_id",trackIds);if(ratingsError)console.warn("Rating summary:",ratingsError.message);else (ratings||[]).forEach(r=>{ratingSummaries[r.track_id]=r;});const {data:notes,error:notesError}=await db.from("comments").select("track_id,body").in("track_id",trackIds).order("created_at",{ascending:true});if(notesError)console.warn("Track notes:",notesError.message);else (notes||[]).forEach(note=>{trackComments[note.track_id]=note.body;});}if(loadVersion!==trackLoadVersion)return;tracks=rows.map(t=>({...t,author_username:authors[t.user_id]||null}));status.textContent="Supabase подключён · треков: "+tracks.length;if(page==="feed")syncFeed();else render();
   }
