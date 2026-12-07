@@ -464,8 +464,9 @@ audio::-webkit-media-controls-panel{background:#252a20}
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Не удалось очистить библиотеку.");
       await Promise.all([loadTracks(), loadLive()]);
-      status.textContent = "Готово: удалено треков — " + result.deletedTracks + ", оценок — " + result.deletedVotes + ", комментариев — " + result.deletedComments + "." +
-        (result.telegramFailed ? " Не удалось удалить файлов из Telegram: " + result.telegramFailed + "." : " Файлы из Telegram удалены: " + result.telegramDeleted + ".");
+      status.textContent = "Готово: треков — " + result.deletedTracks + ", оценок — " + result.deletedVotes + ", комментариев — " + result.deletedComments + ". " +
+        "Файлов Telegram удалено: " + result.telegramDeleted + (result.telegramFailed ? ", ошибок удаления Telegram: " + result.telegramFailed : "") + ". " +
+        "Старых файлов Supabase удалено: " + result.storageRemoved + (result.storageFailed ? ", ошибок Storage: " + result.storageFailed : "") + ".";
       tg?.HapticFeedback?.notificationOccurred("success");
       tg?.showAlert?.("Библиотека очищена. Удалено треков: " + result.deletedTracks + ". Оценок: " + result.deletedVotes + ".");
     } catch (error) {
