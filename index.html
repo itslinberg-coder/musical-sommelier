@@ -189,7 +189,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
 .coming-close{width:100%;margin-top:22px;padding:12px;border:0;border-radius:13px;background:var(--accent);color:#111;font-weight:850}
 @keyframes comingFade{from{opacity:0}to{opacity:1}}@keyframes comingPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 
- .bottom .nav-avatar{display:inline-grid;width:20px;height:20px;flex:0 0 20px;font-size:10px;vertical-align:middle;margin-right:3px;box-shadow:none}</style></head><body>
+ .bottom .nav-avatar{display:inline-grid;width:20px;height:20px;flex:0 0 20px;font-size:10px;vertical-align:middle;margin-right:3px;box-shadow:none}\n.profile-admin-tools{border-color:#ff687044;background:linear-gradient(145deg,#25191d,#15171d)}.profile-admin-tools>p{font-size:12px;line-height:1.5;margin:9px 0 14px}.profile-danger-button{width:100%;padding:13px 14px;border:1px solid #ff687066;border-radius:14px;background:linear-gradient(145deg,#54252c,#351b22);color:#ffdce0;font-weight:850}.profile-danger-button:disabled{opacity:.55}</style></head><body>
 <main class="app">
 <header class="top"><div class="brand">МУЗЫКАЛЬНЫЙ <span>СОМЕЛЬЕ</span></div><div class="avatar" id="avatar">?</div></header>
 <div class="eyebrow">ТВОЯ МУЗЫКАЛЬНАЯ СЦЕНА</div><div id="uploadSlot"></div><h1 id="heading">Слушаем. Оцениваем.</h1><p class="sub" id="sub">Открывай новые треки и решай, кто сегодня звучит громче.</p>
@@ -330,7 +330,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
         <div class="live-head" style="margin:22px 2px 12px"><b>Очередь треков</b><span class="muted">${waiting.length} ожидают</span></div>
         <div class="queue">${waiting.length ? waiting.map((x,i)=>`<div class="queue-item"><div class="queue-num">${String(i+1).padStart(2,"0")}</div><div class="info"><b>${safe(x.track_title)}</b><small>${safe(x.artist || x.username || "Участник")}</small></div><span class="queue-state">ОЖИДАЕТ</span></div>`).join("") : '<div class="card empty">Очередь пока пуста</div>'}</div>
         <p class="hint" style="font-size:11px;margin:14px 3px">Очередь обновляется из Supabase. Управление эфиром доступно только через защищённые действия администратора.</p>`;
-    } else if(page==="profile") content.innerHTML=`<div class="card"><div class="track">${avatarHTML("profile-avatar")}<div><b>${safe(user?.first_name || "Гость")}</b><small class="hint">${user?.username ? "@"+safe(user.username) : "Участник"}</small></div></div><p class="hint">Уведомления о новых оценках пока не подключены.</p></div>`;
+    } else if(page==="profile") content.innerHTML=`<div class="card"><div class="track">${avatarHTML("profile-avatar")}<div><b>${safe(user?.first_name || "Гость")}</b><small class="hint">${user?.username ? "@"+safe(user.username) : "Участник"}</small></div></div><p class="hint">Уведомления о новых оценках пока не подключены.</p></div>${isAdmin ? '<div class="card profile-admin-tools"><b>Управление проектом</b><p class="hint">Полная очистка ленты: треки, оценки, комментарии и очередь. Профили участников останутся.</p><button class="profile-danger-button" type="button" data-clear-library>Очистить все треки и оценки</button></div>' : ""}`;
     setupAudioPlayers(content);
   }
   async function loadTracks(){
@@ -447,6 +447,37 @@ audio::-webkit-media-controls-panel{background:#252a20}
       tg?.HapticFeedback?.notificationOccurred("error");
     }
   }
+  async function clearLibrary(button) {
+    if (!tg?.initData) {
+      status.textContent = "Открой приложение через Telegram, чтобы очистить библиотеку.";
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "Очищаем библиотеку…";
+    status.textContent = "Удаляем треки, оценки и связанные записи…";
+    try {
+      const response = await fetch(SUPABASE_URL + "/functions/v1/clear-library", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
+        body: JSON.stringify({ initData: tg.initData })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Не удалось очистить библиотеку.");
+      await Promise.all([loadTracks(), loadLive()]);
+      status.textContent = "Готово: удалено треков — " + result.deletedTracks + ", оценок — " + result.deletedVotes + ", комментариев — " + result.deletedComments + "." +
+        (result.telegramFailed ? " Не удалось удалить файлов из Telegram: " + result.telegramFailed + "." : " Файлы из Telegram удалены: " + result.telegramDeleted + ".");
+      tg?.HapticFeedback?.notificationOccurred("success");
+      tg?.showAlert?.("Библиотека очищена. Удалено треков: " + result.deletedTracks + ". Оценок: " + result.deletedVotes + ".");
+    } catch (error) {
+      console.error("Library cleanup:", error);
+      status.textContent = error.message || "Ошибка очистки библиотеки.";
+      tg?.HapticFeedback?.notificationOccurred("error");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Очистить все треки и оценки";
+    }
+  }
+
   document.addEventListener("input",e=>{const slider=e.target.closest("[data-criterion]");if(slider){const output=slider.closest(".criterion").querySelector(".criterion-value");if(output)output.textContent=slider.value+"/10";}});
 
   function showComingSoon(){
@@ -481,6 +512,15 @@ audio::-webkit-media-controls-panel{background:#252a20}
         else if(window.confirm(message)) deleteTrack(trackId);
       };
       ask("Удалить этот трек и все его оценки? Действие нельзя отменить.");
+      return;
+    }
+    const clearButton=e.target.closest("[data-clear-library]");
+    if(clearButton){
+      const ask=message=>{
+        if(typeof tg?.showConfirm==="function") tg.showConfirm(message, confirmed=>{if(confirmed) clearLibrary(clearButton);});
+        else if(window.confirm(message)) clearLibrary(clearButton);
+      };
+      ask("Удалить ВСЕ треки, оценки, комментарии и очередь? Файлы в Telegram тоже будут удалены, если Telegram разрешит. Профили участников останутся. Действие нельзя отменить.");
       return;
     }
     const submitRating=e.target.closest("[data-submit-rating]"); if(submitRating){const panel=content.querySelector(`[data-rating-panel="${submitRating.dataset.submitRating}"]`);const sliders=[...panel.querySelectorAll("[data-criterion]")];const scores=Object.fromEntries(sliders.map(input=>[input.dataset.criterion,Number(input.value)]));const result=panel.querySelector("[data-rating-result]");submitRating.disabled=true;submitRating.textContent="Сохраняем оценку…";try{const {data,error}=await db.functions.invoke("submit-rating",{body:{initData:tg?.initData,track_id:Number(submitRating.dataset.submitRating),scores}});if(error)throw error;if(data?.error)throw new Error(data.error);result.textContent="Оценка сохранена · средняя по треку: "+Number(data.summary.avg_score).toFixed(1)+"/10";result.classList.add("show");if(data.notificationSent)result.textContent+=" · автору отправлено сообщение";else if(data.notificationError)console.warn("Telegram notification:",data.notificationError);tg?.HapticFeedback?.notificationOccurred("success");await loadTracks();}catch(error){console.error("Rating submit:",error);result.textContent=error.message||"Не удалось сохранить оценку";result.classList.add("show");tg?.HapticFeedback?.notificationOccurred("error");}finally{submitRating.disabled=false;submitRating.textContent="Подвести итог";}return;}
