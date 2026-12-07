@@ -189,7 +189,7 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
       return;
     }
     const askForNotifications = () => {
-      const message = "Хочешь получать сообщения в Telegram, когда твои треки оценивают? После загрузки откроем бота. Чтобы разрешить сообщения, нужно нажать Start. Можно отказаться, загрузка всё равно продолжится.";
+      const message = "Хочешь получать сообщения в Telegram, когда я лично оцениваю твои треки? После загрузки откроем бота. Чтобы разрешить сообщения, нужно нажать Start. Можно отказаться, загрузка всё равно продолжится.";
       if (typeof tg?.showConfirm === "function") {
         tg.showConfirm(message, accepted => uploadTrack(form, button, file, accepted));
       } else {
