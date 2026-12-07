@@ -189,7 +189,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
 .coming-close{width:100%;margin-top:22px;padding:12px;border:0;border-radius:13px;background:var(--accent);color:#111;font-weight:850}
 @keyframes comingFade{from{opacity:0}to{opacity:1}}@keyframes comingPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 
-</style></head><body>
+ .bottom .nav-avatar{display:inline-grid;width:20px;height:20px;flex:0 0 20px;font-size:10px;vertical-align:middle;margin-right:3px;box-shadow:none}</style></head><body>
 <main class="app">
 <header class="top"><div class="brand">МУЗЫКАЛЬНЫЙ <span>СОМЕЛЬЕ</span></div><div class="avatar" id="avatar">?</div></header>
 <div class="eyebrow">ТВОЯ МУЗЫКАЛЬНАЯ СЦЕНА</div><h1 id="heading">Слушаем. Оцениваем.</h1><p class="sub" id="sub">Открывай новые треки и решай, кто сегодня звучит громче.</p>
@@ -206,13 +206,14 @@ audio::-webkit-media-controls-panel{background:#252a20}
   const db = configured ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY) : null;
   const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
   const user = tg?.initDataUnsafe?.user;
+  const safe = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const isAdmin = String(user?.id || "") === "8730279625";
   const avatarInitial = (user?.first_name || user?.username || "?").trim().charAt(0).toUpperCase() || "?";
   function avatarHTML(extraClass=""){const photo=user?.photo_url;return '<div class="avatar '+extraClass+' '+(photo?'has-photo':'')+'"><span>'+safe(avatarInitial)+'</span>'+(photo?'<img src="'+safe(photo)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove();this.parentElement.classList.remove(\'has-photo\')">':'')+'</div>';}
+  const profileNavButton=document.querySelector('[data-page="profile"]');if(profileNavButton)profileNavButton.innerHTML=avatarHTML("nav-avatar")+"Профиль";
   const headerAvatar=document.getElementById("avatar");headerAvatar.classList.toggle("has-photo",!!user?.photo_url);headerAvatar.innerHTML='<span>'+safe(avatarInitial)+'</span>'+(user?.photo_url?'<img src="'+safe(user.photo_url)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove();this.parentElement.classList.remove(\'has-photo\')">':'');
   let tracks = [], ratingSummaries = {}, trackComments = {}, liveQueue = [], liveSession = null, page = "feed", trackLoadVersion = 0;
   const content = document.getElementById("content"), status = document.getElementById("status");
-  const safe = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function trackCardHTML(t){return `<article class="card" data-track-card="${safe(t.id)}">
         <div class="track"><div class="info"><b>${safe(t.title)}</b><small class="hint">Автор: ${t.author_username ? "@"+safe(t.author_username) : "без Telegram-ника"}</small></div></div>
         ${trackComments[t.id] ? `<div class="track-note"><b>От автора</b><p>${safe(trackComments[t.id])}</p></div>` : ""}
