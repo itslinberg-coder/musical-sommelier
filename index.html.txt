@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101014"><title>Музыкальный сомелье</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#101014;--panel:#1b1b22;--muted:#92929e;--text:#f7f7fb;--accent:#c5ff45;--line:#30303a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer}.app{max-width:680px;margin:auto;padding:18px 16px 100px}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 22px}.brand{font-weight:900;font-size:20px}.brand span,.eyebrow{color:var(--accent)}.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#292932;font-weight:800}
+h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint{color:var(--muted)}.tabs{display:flex;gap:8px;overflow:auto;margin:18px 0}.tab,.btn{border:1px solid var(--line);background:#25252d;color:var(--text);padding:10px 14px;border-radius:12px;white-space:nowrap}.tab.active,.btn.primary{background:var(--accent);color:#111;border-color:var(--accent);font-weight:800}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0}.track{display:flex;align-items:center;gap:12px}.cover{width:58px;height:58px;border-radius:13px;background:linear-gradient(135deg,#6044a4,#d45d7d,#f2b84b);display:grid;place-items:center;font-size:24px}.info{flex:1;min-width:0}.info small{display:block;color:var(--muted)}.scores{display:flex;gap:5px;flex-wrap:wrap;margin:14px 0}.score{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:#25252d;color:white}.score.selected{background:var(--accent);color:#111}.empty{text-align:center;padding:25px;color:var(--muted)}.status{font-size:12px;color:var(--muted);text-align:center;margin:20px 0}.bottom{position:fixed;bottom:0;left:0;right:0;background:#15151a;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:12px}
+</style></head><body>
+<main class="app">
+<header class="top"><div class="brand">МУЗЫКАЛЬНЫЙ <span>СОМЕЛЬЕ</span></div><div class="avatar" id="avatar">♪</div></header>
+<div class="eyebrow">ТВОЯ МУЗЫКАЛЬНАЯ СЦЕНА</div><h1 id="heading">Слушаем. Оцениваем. Баттлимся.</h1><p class="sub" id="sub">Открывай новые треки и решай, кто сегодня звучит громче.</p>
+<nav class="tabs"><button class="tab active" data-page="feed">Лента</button><button class="tab" data-page="battles">Баттлы</button><button class="tab" data-page="rating">Рейтинг</button><button class="tab" data-page="profile">Профиль</button></nav>
+<section id="content"></section><div class="status" id="status">Подключаем базу…</div>
+</main><nav class="bottom"><span>♫ Лента</span><span>⚔ Баттлы</span><span>♛ Рейтинг</span><span>☺ Профиль</span></nav>
+<script>
+(() => {
+  // Замени две строки ниже значениями из Supabase: Project URL и Publishable key.
+  const SUPABASE_URL = "https://dqzzvlwzaynidvabwzug.supabase.co/rest/v1/";
+  const SUPABASE_KEY = "sb_publishable_ITHwOsmgoL0RJM20V1MUNg_EZNHyMvr";
+  const configured = SUPABASE_URL.startsWith("https://") && SUPABASE_KEY.length > 20 &&
+    !SUPABASE_URL.includes("ВСТАВЬ") && !SUPABASE_KEY.includes("ВСТАВЬ");
+  const db = configured ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY) : null;
+  const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
+  const user = tg?.initDataUnsafe?.user;
+  document.getElementById("avatar").textContent = user?.first_name?.[0]?.toUpperCase() || "♪";
+  let tracks = [], page = "feed";
+  const content = document.getElementById("content"), status = document.getElementById("status");
+  const safe = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function render(){
+    document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+    if(page==="feed"){
+      content.innerHTML = tracks.length ? tracks.map(t=>`<article class="card">
+        <div class="track"><div class="cover">🎵</div><div class="info"><b>${safe(t.title)}</b><small>${safe(t.artist || "Неизвестный исполнитель")}</small></div></div>
+        ${t.audio_url ? `<p><audio controls preload="none" style="width:100%" src="${safe(t.audio_url)}"></audio></p>` : ""}
+        <p class="hint">Оцени трек от 1 до 10</p><div class="scores" data-track="${t.id}">${Array.from({length:10},(_,i)=>`<button class="score" data-score="${i+1}">${i+1}</button>`).join("")}</div>
+      </article>`).join("") : `<div class="card empty">Пока нет опубликованных треков. Они появятся здесь, когда у записи в таблице tracks будет status = approved.</div>`;
+    } else if(page==="battles") content.innerHTML='<div class="card empty">Баттлы подключим следующим этапом.</div>';
+    else if(page==="rating") content.innerHTML='<div class="card empty">Реальный рейтинг появится после подключения голосований.</div>';
+    else content.innerHTML=`<div class="card"><div class="track"><div class="avatar">${safe(user?.first_name?.[0] || "♪")}</div><div><b>${safe(user?.first_name || "Гость")}</b><small class="hint">${user?.username ? "@"+safe(user.username) : "Участник"}</small></div></div><p class="hint">Статистика появится после подключения голосований.</p></div>`;
+  }
+  async function loadTracks(){
+    if(!db){status.textContent="Вставь Project URL и Publishable key в начале скрипта.";return;}
+    status.textContent="Загружаем треки из Supabase…";
+    const {data,error}=await db.from("tracks").select("id,title,artist,audio_url").eq("status","approved").order("created_at",{ascending:false});
+    if(error){console.error(error);status.textContent="Ошибка Supabase: "+error.message;return;}
+    tracks=data||[];status.textContent="Supabase подключён · треков: "+tracks.length;render();
+  }
+  document.addEventListener("click",e=>{
+    const tab=e.target.closest("[data-page]"); if(tab){page=tab.dataset.page;render();return;}
+    const score=e.target.closest("[data-score]"); if(score){score.parentElement.querySelectorAll(".score").forEach(x=>x.classList.toggle("selected",x===score));tg?.HapticFeedback?.impactOccurred("light");tg?.showAlert?.("Оценка выбрана. Сохранение голосов подключим следующим этапом.");}
+  });
+  render(); loadTracks();
+})();
+</script></body></html>
