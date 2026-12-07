@@ -99,6 +99,8 @@ audio::-webkit-media-controls-panel{background:#252a20}
 .upload-form button:disabled{filter:saturate(.6)}
 
 
+.card:has(.track)>.admin-delete{position:absolute;top:12px;right:12px;z-index:5;width:30px;height:30px;padding:0;display:grid;place-items:center;border:1px solid #ffffff30;border-radius:50%;background:#ffffff12;color:#c5c9d1;font-size:23px;font-weight:400;line-height:1;box-shadow:inset 0 1px 0 #ffffff20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}.card:has(.track)>.track{padding-right:34px}.card:has(.track)>.admin-delete:active{transform:scale(.92)}
+
 /* GLASS TRACK CARDS */
 .card:has(.track){
   position:relative;isolation:isolate;overflow:hidden;
@@ -213,7 +215,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
         ${trackComments[t.id] ? `<div class="track-note"><b>От автора</b><p>${safe(trackComments[t.id])}</p></div>` : ""}
         ${t.audio_url ? `<div class="custom-player" data-audio-player><audio class="audio-engine" preload="none" src="${safe(t.audio_url)}"></audio><button class="play-button" type="button" data-player-toggle aria-label="Воспроизвести">▶</button><div class="player-main"><div class="player-progress-row"><span data-player-current>0:00</span><span data-player-duration>0:00</span></div><input class="seekbar" type="range" min="0" max="0" step="0.1" value="0" data-player-seek aria-label="Перемотка трека"></div><span class="player-mark">♪</span></div>` : ""}
         <div class="hint" data-rating-summary="${safe(t.id)}" style="margin:8px 2px 2px;font-size:12px">⭐ ${ratingSummaries[t.id] ? Number(ratingSummaries[t.id].avg_score).toFixed(1)+"/10 · "+ratingSummaries[t.id].votes_count+" оценок" : "Пока нет оценок"}</div>
-        ${isAdmin ? `<button class="admin-delete" type="button" title="Удалить трек" aria-label="Удалить трек" data-delete-track="${safe(t.id)}">🗑</button>` : ""}
+        ${isAdmin ? `<button class="admin-delete" type="button" title="Удалить трек" aria-label="Удалить трек" data-delete-track="${safe(t.id)}">×</button>` : ""}
         ${Number(t.user_id)!==Number(user?.id) ? `<button class="rate-toggle" type="button" data-rating-toggle="${safe(t.id)}"><span>Оценить трек</span><span>＋</span></button>
         <div class="rating-panel" data-rating-panel="${safe(t.id)}">
         ${[["Звучание","sound"],["Вокал / исполнение","performance"],["Бит и аранжировка","arrangement"],["Атмосфера и эмоции","emotion"],["Оригинальность","originality"]].map(([label,key])=>`<label class="criterion"><span class="criterion-head"><span>${label}</span><b class="criterion-value">5/10</b></span><input type="range" min="1" max="10" step="1" value="5" data-criterion="${key}"><span class="range-ends"><span>1 · слабо</span><span>10 · топ</span></span></label>`).join("")}
