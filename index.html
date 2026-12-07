@@ -60,6 +60,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
 .live-cover{box-shadow:0 6px 20px #c5ff4528}
 .queue-item{border-radius:16px;background:#171a20;border-color:#ffffff10}
 .status{font-size:11px;letter-spacing:.15px}.track-note{margin:12px 1px 2px;padding:11px 12px;border:1px solid #c5ff4520;border-radius:13px;background:#c5ff4509}.track-note b{display:block;margin-bottom:4px;color:#c5ff45;font-size:10px;letter-spacing:1px;text-transform:uppercase}.track-note p{margin:0;color:#d4d7dc;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.live-admin-action{width:100%;margin-top:14px;padding:12px 14px;border:1px solid #c5ff4555;border-radius:13px;background:#c5ff45;color:#111;font-weight:850}.live-admin-action.stop{background:#292d35;color:#f4f6f8;border-color:#ffffff20}
 @media(min-width:520px){.app{padding-top:28px}.card{padding:19px}.cover{width:68px;height:68px}}
 
 
@@ -235,7 +236,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
       const waiting = liveQueue.filter(x=>x.status!=="playing");
       content.innerHTML = `
         <div class="live-head"><span class="tag">МУЗЫКАЛЬНОЕ СООБЩЕСТВО</span><span class="live-badge" id="liveBadge">${liveSession?.is_live ? "● ПРЯМОЙ ЭФИР" : "● ЭФИР ОСТАНОВЛЕН"}</span></div>
-        <div class="live-box"><div class="tag">ВЕДУЩИЙ ЭФИРА</div><b style="display:block;margin-top:10px">${safe(liveSession?.admin_name || "Администратор")}</b><small class="muted">Общая очередь сообщества</small></div>
+        <div class="live-box"><div class="tag">ВЕДУЩИЙ ЭФИРА</div><b style="display:block;margin-top:10px">${safe(liveSession?.admin_name || "Администратор")}</b><small class="muted">Общая очередь сообщества</small>${isAdmin ? `<button class="live-admin-action ${liveSession?.is_live ? "stop" : ""}" type="button" data-live-toggle>${liveSession?.is_live ? "Завершить эфир" : "Запустить прямой эфир"}</button>` : ""}</div>
         <div class="live-now"><div class="tag">♫ СЕЙЧАС ИГРАЕТ</div>
           ${current ? `<div class="live-track"><div class="live-cover" aria-hidden="true"></div><div class="info"><b>${safe(current.track_title)}</b><small>${safe(current.artist || current.username || "Участник")}</small></div></div>${current.audio_url ? `<div class="custom-player" data-audio-player><audio class="audio-engine" preload="none" src="${safe(current.audio_url)}"></audio><button class="play-button" type="button" data-player-toggle aria-label="Воспроизвести">▶</button><div class="player-main"><div class="player-progress-row"><span data-player-current>0:00</span><span data-player-duration>0:00</span></div><input class="seekbar" type="range" min="0" max="0" step="0.1" value="0" data-player-seek aria-label="Перемотка трека"></div><span class="player-mark">♪</span></div>` : ""}` : '<div class="empty">Сейчас ничего не играет</div>'}
         </div>
@@ -385,6 +386,32 @@ audio::-webkit-media-controls-panel{background:#252a20}
       return;
     }
     const submitRating=e.target.closest("[data-submit-rating]"); if(submitRating){const panel=content.querySelector(`[data-rating-panel="${submitRating.dataset.submitRating}"]`);const sliders=[...panel.querySelectorAll("[data-criterion]")];const scores=Object.fromEntries(sliders.map(input=>[input.dataset.criterion,Number(input.value)]));const result=panel.querySelector("[data-rating-result]");submitRating.disabled=true;submitRating.textContent="Сохраняем оценку…";try{const {data,error}=await db.functions.invoke("submit-rating",{body:{initData:tg?.initData,track_id:Number(submitRating.dataset.submitRating),scores}});if(error)throw error;if(data?.error)throw new Error(data.error);result.textContent="Оценка сохранена · средняя по треку: "+Number(data.summary.avg_score).toFixed(1)+"/10";result.classList.add("show");if(data.notificationSent)result.textContent+=" · автору отправлено сообщение";else if(data.notificationError)console.warn("Telegram notification:",data.notificationError);tg?.HapticFeedback?.notificationOccurred("success");await loadTracks();}catch(error){console.error("Rating submit:",error);result.textContent=error.message||"Не удалось сохранить оценку";result.classList.add("show");tg?.HapticFeedback?.notificationOccurred("error");}finally{submitRating.disabled=false;submitRating.textContent="Подвести итог";}return;}
+    const liveToggle=e.target.closest("[data-live-toggle]");
+    if(liveToggle){
+      if(!isAdmin || !tg?.initData)return;
+      const action=liveSession?.is_live ? "stop" : "start";
+      liveToggle.disabled=true;
+      liveToggle.textContent=action==="start"?"Запускаем эфир…":"Завершаем эфир…";
+      try{
+        const response=await fetch(SUPABASE_URL+"/functions/v1/start-live",{
+          method:"POST",
+          headers:{"Content-Type":"application/json",apikey:SUPABASE_KEY},
+          body:JSON.stringify({initData:tg.initData,action})
+        });
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.error||"Не удалось изменить статус эфира.");
+        await loadLive();
+        status.textContent=action==="start"?"Прямой эфир запущен.":"Прямой эфир завершён.";
+        tg?.HapticFeedback?.notificationOccurred("success");
+      }catch(error){
+        console.error("Live status:",error);
+        status.textContent=error.message||"Ошибка управления эфиром.";
+        tg?.HapticFeedback?.notificationOccurred("error");
+        liveToggle.disabled=false;
+        liveToggle.textContent=liveSession?.is_live?"Завершить эфир":"Запустить прямой эфир";
+      }
+      return;
+    }
     const notifyButton=e.target.closest("[data-notify-start]"); if(notifyButton){const botUrl="https://t.me/music_sommelier_bot?start=notify";if(typeof tg?.openTelegramLink==="function")tg.openTelegramLink(botUrl);else window.open(botUrl,"_blank","noopener");return;}
     const toggle=e.target.closest("[data-rating-toggle]"); if(toggle){const panel=content.querySelector(`[data-rating-panel="${toggle.dataset.ratingToggle}"]`);const opened=panel?.classList.toggle("open");toggle.querySelector("span:last-child").textContent=opened?"−":"＋";toggle.querySelector("span:first-child").textContent=opened?"Скрыть оценку":"Оценить трек";tg?.HapticFeedback?.impactOccurred("light");}
   });
