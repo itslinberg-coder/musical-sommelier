@@ -269,7 +269,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
   }
   function syncFeed(){
     if(page!=="feed")return;
-    const form=content.querySelector("#uploadForm");
+    const form=document.getElementById("uploadForm");
     if(!form){render();return;}
     const existing=new Map([...content.querySelectorAll("[data-track-card]")].map(node=>[node.dataset.trackCard,node]));
     for(const [id,node] of existing){const label=node.querySelector("[data-rating-summary]");const summary=ratingSummaries[id];if(label)label.textContent=summary?"⭐ "+Number(summary.avg_score).toFixed(1)+"/10 · "+summary.votes_count+" оценок":"⭐ Пока нет оценок";}
@@ -278,7 +278,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
     for(const [id,node] of existing){if(!wanted.has(id))node.remove();}
     // Синхронизируем порядок карточек с tracks: новые записи всегда сверху.
     // Перемещаем существующие DOM-узлы, поэтому уже играющие аудио не перезапускаются.
-    let anchor=form.nextSibling;
+    let anchor=content.firstChild;
     for(const track of tracks){
       const id=String(track.id);
       let card=existing.get(id);
@@ -313,9 +313,9 @@ audio::-webkit-media-controls-panel{background:#252a20}
     document.getElementById("sub").textContent=headings[page][1];
     const uploadSlot=document.getElementById("uploadSlot");
     if(page==="feed"){
-      uploadSlot.innerHTML='<div class="upload-wrap"><button class="upload-toggle" type="button" data-upload-toggle aria-expanded="false"><span>＋ Опубликовать трек</span><span class="upload-chevron">⌄</span></button></div>';
       const uploadForm = '<form id="uploadForm" class="card upload-form"><b>Новый трек</b><label>Аудиофайл · до 20 МБ<input name="audio" type="file" accept="audio/*,audio/mp4,audio/x-m4a,audio/m4a,.mp3,.wav,.m4a,.aac,.ogg,.flac" required></label><label>Комментарий к треку · необязательно<textarea name="comment" maxlength="500" rows="3" placeholder="Расскажи, что стоит знать об этом треке…"></textarea></label><button type="submit">Опубликовать</button><small class="muted">Название берётся из имени MP3-, WAV- или M4A-файла без расширения. Если название определить нельзя — будет project 1. Автор определяется по Telegram-нику автоматически.</small></form>';
-      content.innerHTML = uploadForm + (tracks.length ? tracks.map(trackCardHTML).join("") : `<div class="card empty feed-empty">Пока нет опубликованных треков. Они появятся здесь, когда у записи в таблице tracks будет status = approved.</div>`);
+      uploadSlot.innerHTML='<div class="upload-wrap"><button class="upload-toggle" type="button" data-upload-toggle aria-expanded="false"><span>＋ Опубликовать трек</span><span class="upload-chevron">⌄</span></button>'+uploadForm+'</div>';
+      content.innerHTML = tracks.length ? tracks.map(trackCardHTML).join("") : `<div class="card empty feed-empty">Пока нет опубликованных треков. Они появятся здесь, когда у записи в таблице tracks будет status = approved.</div>`;
     } else { uploadSlot.innerHTML=""; }
     if(page==="rating") { const ranked=tracks.filter(t=>ratingSummaries[t.id]).sort((a,b)=>Number(ratingSummaries[b.id].avg_score)-Number(ratingSummaries[a.id].avg_score)||Number(ratingSummaries[b.id].votes_count)-Number(ratingSummaries[a.id].votes_count)); content.innerHTML=ranked.length ? ranked.map((t,i)=>`<div class="card"><div class="track"><div class="info"><b>${safe(t.title)}</b><small class="hint">Автор: ${t.author_username?"@"+safe(t.author_username):"без Telegram-ника"}</small></div><b style="color:var(--accent);white-space:nowrap">${Number(ratingSummaries[t.id].avg_score).toFixed(1)}/10</b></div><small class="hint">${ratingSummaries[t.id].votes_count} оценок</small></div>`).join("") : '<div class="card empty">Пока никто не оценил треки. Будь первым!</div>'; }
     else if(page==="live"){
@@ -460,7 +460,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
     overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
   }
   document.addEventListener("click",async e=>{
-    const uploadToggle=e.target.closest("[data-upload-toggle]");if(uploadToggle){const form=content.querySelector("#uploadForm");const opened=form?.classList.toggle("open");uploadToggle.setAttribute("aria-expanded",opened?"true":"false");uploadToggle.querySelector("span:first-child").textContent=opened?"− Скрыть форму":"＋ Опубликовать трек";tg?.HapticFeedback?.impactOccurred("light");return;}
+    const uploadToggle=e.target.closest("[data-upload-toggle]");if(uploadToggle){const form=document.getElementById("uploadForm");const opened=form?.classList.toggle("open");uploadToggle.setAttribute("aria-expanded",opened?"true":"false");uploadToggle.querySelector("span:first-child").textContent=opened?"− Скрыть форму":"＋ Опубликовать трек";tg?.HapticFeedback?.impactOccurred("light");return;}
     const tab=e.target.closest("[data-page]"); if(tab){if(tab.dataset.page==="live"){showComingSoon();return;}page=tab.dataset.page;render();return;}
     const playerButton=e.target.closest("[data-player-toggle]");
     if(playerButton){
