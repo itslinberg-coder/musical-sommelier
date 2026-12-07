@@ -127,25 +127,11 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
     liveSession=sessionResult.data||null;liveQueue=queueResult.data||[];
     if(page==="live")render();
   }
-  document.addEventListener("submit", async e => {
-    const form = e.target.closest("#uploadForm");
-    if (!form) return;
-    e.preventDefault();
-    const button = form.querySelector('button[type="submit"]');
-    const file = form.elements.audio.files?.[0];
-    if (!tg?.initData) {
-      status.textContent = "Открой приложение через Telegram, чтобы отправить трек.";
-      tg?.showAlert?.("Для отправки трека открой Mini App через Telegram.");
-      return;
-    }
-    if (!file) {
-      status.textContent = "Сначала выбери аудиофайл.";
-      return;
-    }
+  async function uploadTrack(form, button, file, enableNotifications) {
     const body = new FormData();
     body.append("initData", tg.initData);
     const fileExtension = file.name.split(".").pop()?.toLowerCase() || "";
-    const fileTitle = ["mp3","wav","m4a"].includes(fileExtension) ? file.name.replace(/\.[^.]+$/, "").trim() : "";
+    const fileTitle = ["mp3","wav","m4a"].includes(fileExtension) ? file.name.replace(/\\.[^.]+$/, "").trim() : "";
     body.append("title", fileTitle || "project 1");
     body.append("audio", file);
     button.disabled = true;
@@ -163,15 +149,55 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
       await loadTracks();
       status.textContent = "Трек опубликован и добавлен в ленту.";
       tg?.HapticFeedback?.notificationOccurred("success");
-      tg?.showAlert?.("Трек опубликован! Он уже в общей ленте.");
+      if (enableNotifications) {
+        tg?.showPopup?.({
+          title: "Трек опубликован!",
+          message: "Сейчас откроется бот. Нажми Start, чтобы разрешить ему присылать сообщения, когда твои треки оценивают.",
+          buttons: [{id:"open_bot",type:"default",text:"Открыть бота"},{type:"cancel",text:"Позже"}]
+        }, buttonId => {
+          if (buttonId === "open_bot") tg?.openTelegramLink?.("https://t.me/music_sommelier_bot?start=notify");
+        });
+        if (typeof tg?.showPopup !== "function") {
+          tg?.showAlert?.("Трек опубликован! Открой @music_sommelier_bot и нажми Start, чтобы получать уведомления.");
+        }
+      } else {
+        tg?.showAlert?.("Трек опубликован! Он уже в общей ленте.");
+      }
     } catch (error) {
       console.error("Track upload:", error);
       status.textContent = error.message || "Не удалось отправить трек.";
       tg?.HapticFeedback?.notificationOccurred("error");
     } finally {
       button.disabled = false;
-      button.textContent = "Отправить трек";
+      button.textContent = "Опубликовать";
     }
+  }
+
+  document.addEventListener("submit", e => {
+    const form = e.target.closest("#uploadForm");
+    if (!form) return;
+    e.preventDefault();
+    const button = form.querySelector('button[type="submit"]');
+    const file = form.elements.audio.files?.[0];
+    if (!tg?.initData) {
+      status.textContent = "Открой приложение через Telegram, чтобы отправить трек.";
+      tg?.showAlert?.("Для отправки трека открой Mini App через Telegram.");
+      return;
+    }
+    if (!file) {
+      status.textContent = "Сначала выбери аудиофайл.";
+      return;
+    }
+    const askForNotifications = () => {
+      const message = "Хочешь получать сообщения в Telegram, когда твои треки оценивают? После загрузки откроем бота. Чтобы разрешить сообщения, нужно нажать Start. Можно отказаться, загрузка всё равно продолжится.";
+      if (typeof tg?.showConfirm === "function") {
+        tg.showConfirm(message, accepted => uploadTrack(form, button, file, accepted));
+      } else {
+        const accepted = window.confirm(message);
+        uploadTrack(form, button, file, accepted);
+      }
+    };
+    askForNotifications();
   });
   async function deleteTrack(trackId) {
     if (!tg?.initData) {
