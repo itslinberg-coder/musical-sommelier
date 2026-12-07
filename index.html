@@ -208,12 +208,16 @@ audio::-webkit-media-controls-panel{background:#252a20}
   const user = tg?.initDataUnsafe?.user;
   const safe = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const isAdmin = String(user?.id || "") === "8730279625";
+  document.documentElement.classList.toggle("is-admin", isAdmin);
   const avatarInitial = (user?.first_name || user?.username || "?").trim().charAt(0).toUpperCase() || "?";
   function avatarHTML(extraClass=""){const photo=user?.photo_url;return '<div class="avatar '+extraClass+' '+(photo?'has-photo':'')+'"><span>'+safe(avatarInitial)+'</span>'+(photo?'<img src="'+safe(photo)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove();this.parentElement.classList.remove(\'has-photo\')">':'')+'</div>';}
   const profileNavButton=document.querySelector('[data-page="profile"]');if(profileNavButton)profileNavButton.innerHTML=avatarHTML("nav-avatar")+"Профиль";
   const headerAvatar=document.getElementById("avatar");headerAvatar.classList.toggle("has-photo",!!user?.photo_url);headerAvatar.innerHTML='<span>'+safe(avatarInitial)+'</span>'+(user?.photo_url?'<img src="'+safe(user.photo_url)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove();this.parentElement.classList.remove(\'has-photo\')">':'');
   let tracks = [], ratingSummaries = {}, trackComments = {}, liveQueue = [], liveSession = null, page = "feed", trackLoadVersion = 0;
   const content = document.getElementById("content"), status = document.getElementById("status");
+  const adminOnlyStatusStyle = document.createElement("style");
+  adminOnlyStatusStyle.textContent = ".status{display:none}.is-admin .status{display:block}";
+  document.head.appendChild(adminOnlyStatusStyle);
   function trackCardHTML(t){return `<article class="card" data-track-card="${safe(t.id)}">
         <div class="track"><div class="info"><b>${safe(t.title)}</b><small class="hint">Автор: ${t.author_username ? "@"+safe(t.author_username) : "без Telegram-ника"}</small></div></div>
         ${trackComments[t.id] ? `<div class="track-note"><b>От автора</b><p>${safe(trackComments[t.id])}</p></div>` : ""}
@@ -329,8 +333,8 @@ audio::-webkit-media-controls-panel{background:#252a20}
         </div>
         <div class="live-head" style="margin:22px 2px 12px"><b>Очередь треков</b><span class="muted">${waiting.length} ожидают</span></div>
         <div class="queue">${waiting.length ? waiting.map((x,i)=>`<div class="queue-item"><div class="queue-num">${String(i+1).padStart(2,"0")}</div><div class="info"><b>${safe(x.track_title)}</b><small>${safe(x.artist || x.username || "Участник")}</small></div><span class="queue-state">ОЖИДАЕТ</span></div>`).join("") : '<div class="card empty">Очередь пока пуста</div>'}</div>
-        <p class="hint" style="font-size:11px;margin:14px 3px">Очередь обновляется из Supabase. Управление эфиром доступно только через защищённые действия администратора.</p>`;
-    } else if(page==="profile") content.innerHTML=`<div class="card"><div class="track">${avatarHTML("profile-avatar")}<div><b>${safe(user?.first_name || "Гость")}</b><small class="hint">${user?.username ? "@"+safe(user.username) : "Участник"}</small></div></div><p class="hint">Уведомления о новых оценках пока не подключены.</p></div>${isAdmin ? '<div class="card profile-admin-tools"><b>Управление проектом</b><p class="hint">Полная очистка ленты: треки, оценки, комментарии и очередь. Профили участников останутся.</p><button class="profile-danger-button" type="button" data-clear-library>Очистить все треки и оценки</button></div>' : ""}`;
+        ${isAdmin ? '<p class="hint" style="font-size:11px;margin:14px 3px">Техническая информация: очередь обновляется из Supabase. Управление эфиром доступно только через защищённые действия администратора.</p>' : ""}`;
+    } else if(page==="profile") content.innerHTML=`<div class="card"><div class="track">${avatarHTML("profile-avatar")}<div><b>${safe(user?.first_name || "Гость")}</b><small class="hint">${user?.username ? "@"+safe(user.username) : "Участник"}</small></div></div>${isAdmin ? '<p class="hint">Уведомления о новых оценках пока не подключены.</p>' : ""}</div>${isAdmin ? '<div class="card profile-admin-tools"><b>Управление проектом</b><p class="hint">Полная очистка ленты: треки, оценки, комментарии и очередь. Профили участников останутся.</p><button class="profile-danger-button" type="button" data-clear-library>Очистить все треки и оценки</button></div>' : ""}`;
     setupAudioPlayers(content);
   }
   async function loadTracks(){
