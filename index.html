@@ -119,7 +119,8 @@ h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--mut
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || ("Ошибка отправки: " + response.status));
       form.reset();
-      status.textContent = "Трек опубликован в общей ленте.";
+      await loadTracks();
+      status.textContent = "Трек опубликован и добавлен в ленту.";
       tg?.HapticFeedback?.notificationOccurred("success");
       tg?.showAlert?.("Трек опубликован! Он уже в общей ленте.");
     } catch (error) {
