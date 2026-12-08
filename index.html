@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101014"><title>Музыкальный сомелье</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{color-scheme:dark;--bg:#101014;--panel:#1b1b22;--muted:#92929e;--text:#f7f7fb;--accent:#c5ff45;--line:#30303a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -297,7 +298,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
     if(!tracks.length&&!empty){
       const emptyNode=document.createElement("div");
       emptyNode.className="card empty feed-empty";
-      emptyNode.textContent="Пока нет опубликованных треков. Они появятся здесь, когда у записи в таблице tracks будет status = approved.";
+      emptyNode.textContent="Пока нет треков. Отправь аудио в комментарии под постом с фразой «Трек под этот пост».";
       content.appendChild(emptyNode);
     }
     setupAudioPlayers(content);
@@ -315,7 +316,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
     const uploadSlot=document.getElementById("uploadSlot");
     if(page==="feed"){
       uploadSlot.innerHTML="";
-      content.innerHTML = tracks.length ? tracks.map(trackCardHTML).join("") : `<div class="card empty feed-empty">Пока нет опубликованных треков. Они появятся здесь, когда у записи в таблице tracks будет status = approved.</div>`;
+      content.innerHTML = tracks.length ? tracks.map(trackCardHTML).join("") : `<div class="card empty feed-empty">Пока нет треков. Отправь аудио в комментарии под постом с фразой «Трек под этот пост».</div>`;
     } else { uploadSlot.innerHTML=""; }
     if(page==="rating") { const ranked=tracks.filter(t=>ratingSummaries[t.id]).sort((a,b)=>Number(ratingSummaries[b.id].avg_score)-Number(ratingSummaries[a.id].avg_score)||Number(ratingSummaries[b.id].votes_count)-Number(ratingSummaries[a.id].votes_count)); content.innerHTML=ranked.length ? ranked.map((t,i)=>`<div class="card"><div class="track"><div class="info"><b>${safe(t.title)}</b><small class="hint">Автор: ${t.author_username?"@"+safe(t.author_username):"без Telegram-ника"}</small></div><b style="color:var(--accent);white-space:nowrap">${Number(ratingSummaries[t.id].avg_score).toFixed(1)}/10</b></div><small class="hint">${ratingSummaries[t.id].votes_count} оценок</small></div>`).join("") : '<div class="card empty">Пока никто не оценил треки. Будь первым!</div>'; }
     else if(page==="live"){
