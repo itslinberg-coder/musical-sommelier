@@ -1,469 +1,78 @@
 <!doctype html>
-<html lang="ru"><head>
-<!-- pages-deploy-refresh-2026-12-07-3 -->
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101014"><title>Музыкальный сомелье</title>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090912">
+<title>SONAR — музыкальное сообщество</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{color-scheme:dark;--bg:#101014;--panel:#1b1b22;--muted:#92929e;--text:#f7f7fb;--accent:#c5ff45;--line:#30303a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-button{font:inherit;cursor:pointer}.app{max-width:680px;margin:auto;padding:18px 16px 125px}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 22px}.brand{font-weight:900;font-size:20px}.brand span,.eyebrow,.tag{color:var(--accent)}.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#292932;font-weight:800}
-h1{font-size:29px;line-height:1.1;margin:8px 0}.sub,.hint,.muted{color:var(--muted)}.tabs{display:flex;gap:8px;overflow:auto;margin:18px 0}.tab,.btn{border:1px solid var(--line);background:#25252d;color:var(--text);padding:10px 14px;border-radius:12px;white-space:nowrap}.tab.active,.btn.primary{background:var(--accent);color:#111;border-color:var(--accent);font-weight:800}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0}.track{display:flex;align-items:center;gap:12px}.cover{width:58px;height:58px;border-radius:13px;background:linear-gradient(135deg,#6044a4,#d45d7d,#f2b84b);display:grid;place-items:center;font-size:24px;flex-shrink:0}.info{flex:1;min-width:0}.info small{display:block;color:var(--muted)}.rate-toggle{width:100%;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#25252d;color:var(--text);font-weight:750;text-align:left;display:flex;justify-content:space-between;align-items:center}.rate-toggle span:last-child{color:var(--accent);font-size:18px}.rating-panel{display:none;margin-top:12px;padding:14px;background:#141419;border:1px solid var(--line);border-radius:14px}.rating-panel.open{display:grid;gap:15px}.criterion{display:grid;gap:7px}.criterion-head{display:flex;justify-content:space-between;align-items:center;font-size:13px}.criterion-value{color:var(--accent);font-weight:800;font-variant-numeric:tabular-nums}.criterion input[type=range]{width:100%;accent-color:var(--accent);padding:0;margin:0}.range-ends{display:flex;justify-content:space-between;color:var(--muted);font-size:10px}.rate-submit{width:100%;padding:12px;border:0;border-radius:11px;background:var(--accent);color:#111;font-weight:850;margin-top:3px}.rating-result{display:none;text-align:center;padding:12px;border-radius:11px;background:#242a19;color:var(--accent);font-weight:850;font-size:18px}.rating-result.show{display:block}.card{position:relative}.admin-delete{position:absolute;top:10px;right:10px;width:30px;height:30px;padding:0;display:grid;place-items:center;border:1px solid #6b3038;border-radius:9px;background:#351b20;color:#ff8b98;font-size:15px;line-height:1}.empty{text-align:center;padding:25px;color:var(--muted)}.status{font-size:12px;color:var(--muted);text-align:center;margin:20px 0}.bottom{position:fixed;z-index:9999;pointer-events:auto;bottom:calc(env(safe-area-inset-bottom) + 12px);left:12px;right:12px;background:#202027;border:1px solid var(--line);border-radius:20px;display:flex;justify-content:space-around;padding:14px 8px;gap:6px;box-shadow:0 8px 28px #0008}.bottom button{position:relative;z-index:10000;pointer-events:auto;touch-action:manipulation;background:none;border:0;color:var(--muted);font-size:14px;font-weight:700;min-height:48px;flex:1;padding:8px 4px;border-radius:13px}.bottom button.active{color:#111;background:var(--accent)}
-.upload-wrap{margin:8px 0 18px}.upload-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;padding:15px 17px;border:1px solid #ffffff30;border-top-color:#ffffff48;border-radius:18px;background:linear-gradient(145deg,#ffffff20,#ffffff09 55%,#c5ff4510);color:#f4f6f8;font-weight:850;box-shadow:0 12px 30px #0006,inset 0 1px 0 #ffffff28;backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);text-align:left}.upload-chevron{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#c5ff4518;color:var(--accent);font-size:21px;line-height:1;transition:transform .22s}.upload-toggle[aria-expanded="true"] .upload-chevron{transform:rotate(180deg)}.upload-form{display:none;gap:13px;margin:9px 0 0;animation:uploadDrop .22s ease}.upload-form.open{display:grid}@keyframes uploadDrop{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}.upload-form label{display:grid;gap:5px;color:var(--muted);font-size:13px}.upload-form input{width:100%;background:#111117;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);font:inherit}.upload-form input[type=file]{font-size:12px}.upload-form textarea{width:100%;min-height:82px;resize:vertical;background:#0d0f13;border:1px solid #ffffff18;border-radius:13px;padding:12px;color:var(--text);font:inherit;font-size:13px;line-height:1.45}.upload-form textarea::placeholder{color:#777e88}.upload-form button{width:100%;padding:13px;border:0;border-radius:12px;background:var(--accent);color:#111;font-weight:800}.upload-form button:disabled{opacity:.55}
-.live-head{display:flex;justify-content:space-between;align-items:center}.live-badge{background:#ff33331c;color:#ff7777;padding:7px 10px;border-radius:20px;font-size:11px}.live-box{background:linear-gradient(130deg,#282b20,#19191f);border:1px solid #ffffff15;border-radius:18px;padding:17px;margin:12px 0}.live-now{background:#202027;border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0}.tag{font-size:10px;letter-spacing:1px;font-weight:bold}.live-track{display:flex;align-items:center;gap:12px;margin-top:12px}.live-cover{width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,#c8ff4d,#536d24);display:grid;place-items:center;color:#111;font-size:24px}.queue{display:grid;gap:9px}.queue-item{display:flex;align-items:center;gap:11px;background:#1b1b22;border:1px solid #ffffff10;border-radius:14px;padding:12px}.queue-num{width:32px;height:32px;border-radius:10px;background:#292930;display:grid;place-items:center;color:#aaa;font-size:11px}.queue-item.active{border-color:#c8ff4d66;background:#22251c}.queue-item.active .queue-num{background:var(--accent);color:#111}.queue-state{font-size:10px;color:var(--muted)}.queue-item.active .queue-state{color:var(--accent)}audio{width:100%;margin-top:12px}
-
-/* VISUAL REFRESH — сохраняем штатные audio controls и существующую логику */
-:root{--bg:#0b0c10;--panel:#15171d;--muted:#9298a5;--text:#f4f6f8;--accent:#c5ff45;--line:#292d35}
-body{background:radial-gradient(ellipse at 12% -8%,#29351b55 0,transparent 38%),radial-gradient(ellipse at 100% 32%,#29234444 0,transparent 35%),#0b0c10}
-.app{padding-top:22px}
-.top{margin:5px 0 27px}
-.brand{font-size:17px;letter-spacing:1.15px}
-.avatar{background:linear-gradient(145deg,#d5ff75,#7b9d36);color:#111;box-shadow:0 0 24px #c5ff452b}
-.avatar{position:relative;overflow:hidden;flex:0 0 40px;border:1px solid #ffffff24}.avatar.has-photo{background:#292932}.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}.profile-avatar{width:46px;height:46px;flex-basis:46px;font-size:17px}
-.eyebrow{font-size:10px;letter-spacing:2.4px;font-weight:850;color:#c5ff45}
-h1{font-size:32px;letter-spacing:-1.25px;line-height:1.06;max-width:440px;margin:12px 0}
-.sub{font-size:13px;line-height:1.55;max-width:420px;color:#a5a9b3}
-.tabs{gap:9px;margin:23px 0 20px;padding:2px 0 5px;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tab{background:#15171d;border-color:#292d35;border-radius:999px;padding:10px 17px;font-size:13px;font-weight:700;transition:background .2s,border-color .2s}
-.tab.active{box-shadow:0 0 22px #c5ff4522}
-.card{background:linear-gradient(145deg,#191c23,#121419);border:1px solid #ffffff12;border-radius:21px;padding:16px;margin:14px 0;box-shadow:0 12px 30px #00000020;overflow:hidden}
-.card:has(audio){border-color:#ffffff18;background:linear-gradient(145deg,#1b1e26 0%,#13151b 72%)}
-.track{gap:14px}
-.cover{width:62px;height:62px;border-radius:17px;background:radial-gradient(circle at 30% 25%,#e0ff9c,#9ccf40 42%,#455a27 100%);color:#111;box-shadow:0 7px 22px #a5db4530;position:relative;overflow:hidden}
-.cover:after{content:"";position:absolute;width:43px;height:43px;border:1px solid #ffffff55;border-radius:50%;box-shadow:0 0 0 5px #ffffff12,0 0 0 10px #ffffff0a}
-.info b{font-size:15px;letter-spacing:-.2px}
-.info small{font-size:12px;margin-top:3px}
-.player-shell{margin-top:15px;padding:11px 11px 8px;border:1px solid #ffffff12;border-radius:16px;background:linear-gradient(110deg,#20251b,#17191f 65%);position:relative;overflow:hidden}
-.player-top{display:flex;align-items:center;justify-content:space-between;margin:0 2px 5px}
-.player-label{font-size:9px;letter-spacing:1.7px;font-weight:900;color:#b8e86a}
-.player-eq{display:flex;align-items:center;gap:3px;height:14px}
-.player-eq i{display:block;width:3px;border-radius:5px;background:#c5ff45;height:5px;opacity:.8}
-.player-eq i:nth-child(2){height:11px}.player-eq i:nth-child(3){height:7px}.player-eq i:nth-child(4){height:13px}.player-eq i:nth-child(5){height:6px}
-audio{display:block;width:100%;height:43px;margin:0;border-radius:11px;filter:sepia(.12) saturate(.8)}
-audio::-webkit-media-controls-panel{background:#252a20}
-.rate-toggle{margin-top:15px;padding:13px 14px;border-radius:14px;background:#20232a;border-color:#ffffff12;font-size:13px}
-.rate-toggle span:last-child{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#c5ff4518;color:var(--accent)}
-.rating-panel{background:#101218;border-color:#ffffff12;border-radius:16px;padding:15px}
-.rate-submit,.upload-form button{border-radius:14px;box-shadow:0 5px 18px #c5ff4520}
-.upload-form{background:linear-gradient(145deg,#20251b,#15171d);border-color:#c5ff4529;gap:13px}
-.upload-form>b{font-size:16px}
-.upload-form label{color:#c3c7ce}
-.upload-form input{background:#0d0f13;border-color:#ffffff18;border-radius:13px}
-.upload-form input[type=file]{padding:10px}
-.upload-form small{line-height:1.5}
-.bottom{background:linear-gradient(145deg,#ffffff20 0%,#ffffff0b 38%,#ffffff12 100%);backdrop-filter:blur(30px) saturate(185%);-webkit-backdrop-filter:blur(30px) saturate(185%);border:1px solid #ffffff30;border-top-color:#ffffff48;border-radius:25px;box-shadow:0 14px 42px #0009,inset 0 1px 0 #ffffff28,inset 0 -1px 0 #ffffff08;padding:8px 7px;gap:5px;overflow:hidden}
-.bottom:before{content:"";position:absolute;inset:1px;border-radius:23px;pointer-events:none;background:linear-gradient(115deg,#ffffff10,transparent 38%,#ffffff08 72%,transparent);opacity:.9}
-.bottom button{font-size:12px;border:1px solid transparent;border-radius:17px;min-height:45px;position:relative;z-index:1;color:#c0c3cc;transition:background .2s,border-color .2s,color .2s,box-shadow .2s}
-.bottom button.active{color:var(--accent);background:linear-gradient(145deg,#c5ff4528,#c5ff4510);border-color:#c5ff4538;box-shadow:inset 0 1px 0 #ffffff20,0 0 20px #c5ff4514}
-.live-box,.live-now{border-radius:20px;border-color:#ffffff15}
-.live-cover{box-shadow:0 6px 20px #c5ff4528}
-.queue-item{border-radius:16px;background:#171a20;border-color:#ffffff10}
-.status{font-size:11px;letter-spacing:.15px}.track-note{margin:12px 1px 2px;padding:11px 12px;border:1px solid #c5ff4520;border-radius:13px;background:#c5ff4509}.track-note b{display:block;margin-bottom:4px;color:#c5ff45;font-size:10px;letter-spacing:1px;text-transform:uppercase}.track-note p{margin:0;color:#d4d7dc;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
-.live-admin-action{width:100%;margin-top:14px;padding:12px 14px;border:1px solid #c5ff4555;border-radius:13px;background:#c5ff45;color:#111;font-weight:850}.live-admin-action.stop{background:#292d35;color:#f4f6f8;border-color:#ffffff20}
-
-/* GLASS UPLOAD PANEL */
-.upload-form{
-  position:relative;isolation:isolate;overflow:hidden;
-  background:linear-gradient(145deg,#ffffff1c 0%,#ffffff09 42%,#c5ff4509 100%);
-  -webkit-backdrop-filter:blur(28px) saturate(175%);
-  backdrop-filter:blur(28px) saturate(175%);
-  border:1px solid #ffffff30;border-top-color:#ffffff48;
-  border-radius:25px;
-  box-shadow:0 16px 42px #0008,inset 0 1px 0 #ffffff28,inset 0 -1px 0 #ffffff08;
-  padding:18px;
-}
-.upload-form:before{
-  content:"";position:absolute;inset:1px;z-index:-1;pointer-events:none;
-  border-radius:23px;
-  background:linear-gradient(115deg,#ffffff12,transparent 36%,#ffffff07 72%,transparent);
-}
-.upload-form>b,.upload-form>label,.upload-form>button,.upload-form>small{position:relative;z-index:1}
-.upload-form>b{font-size:17px;letter-spacing:-.25px}
-.upload-form label{gap:8px;color:#d0d3da}
-.upload-form input,.upload-form textarea{
-  background:#101218a8;border:1px solid #ffffff24;border-radius:14px;
-  box-shadow:inset 0 1px 5px #0005;
-}
-.upload-form input[type=file]{padding:11px;color:#c5c9d1}
-.upload-form input[type=file]::file-selector-button{
-  margin-right:10px;padding:8px 11px;border:1px solid #ffffff25;
-  border-radius:10px;background:#ffffff16;color:#f4f6f8;font:inherit;font-size:12px;
-}
-.upload-form textarea{min-height:88px}
-.upload-form button{
-  margin-top:2px;background:linear-gradient(145deg,#d4ff79,#b9f23c);
-  border:1px solid #efffc0a8;box-shadow:0 7px 22px #c5ff452b,inset 0 1px #ffffff80;
-}
-.upload-form button:disabled{filter:saturate(.6)}
-
-
-.card:has(.track)>.admin-delete{position:absolute;top:12px;right:12px;z-index:5;width:30px;height:30px;padding:0;display:grid;place-items:center;border:1px solid #ffffff30;border-radius:50%;background:#ffffff12;color:#c5c9d1;font-size:23px;font-weight:400;line-height:1;box-shadow:inset 0 1px 0 #ffffff20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}.card:has(.track)>.track{padding-right:34px}.card:has(.track)>.admin-delete:active{transform:scale(.92)}
-
-/* GLASS TRACK CARDS */
-.card:has(.track){
-  position:relative;isolation:isolate;overflow:hidden;
-  background:linear-gradient(145deg,#ffffff1b 0%,#ffffff09 46%,#c5ff4508 100%);
-  -webkit-backdrop-filter:blur(26px) saturate(170%);
-  backdrop-filter:blur(26px) saturate(170%);
-  border:1px solid #ffffff2b;border-top-color:#ffffff42;
-  border-radius:24px;
-  box-shadow:0 15px 38px #0008,inset 0 1px 0 #ffffff24,inset 0 -1px 0 #ffffff08;
-}
-.card:has(.track):before{
-  content:"";position:absolute;inset:1px;z-index:0;pointer-events:none;
-  border-radius:22px;
-  background:linear-gradient(118deg,#ffffff12 0%,transparent 34%,#ffffff06 68%,transparent 100%);
-}
-.card:has(.track)>*{position:relative;z-index:1}
-.card:has(.track) .custom-player{
-  background:linear-gradient(125deg,#ffffff12,#ffffff06 55%,#c5ff4508);
-  border-color:#ffffff20;
-  box-shadow:inset 0 1px 0 #ffffff12,0 5px 16px #0003;
-}
-.card:has(.track) .rate-toggle{
-  background:linear-gradient(120deg,#ffffff12,#ffffff07);
-  border-color:#ffffff20;
-  box-shadow:inset 0 1px 0 #ffffff0d;
-}
-.card:has(.track) .rating-panel{
-  background:#0b0d12a8;
-  -webkit-backdrop-filter:blur(18px);
-  backdrop-filter:blur(18px);
-}
-
-@media(min-width:520px){.app{padding-top:28px}.card{padding:19px}.cover{width:68px;height:68px}}
-
-
- /* Нейтральный винил и минималистичный аудиоплеер */
- .cover,.live-cover{
-   position:relative;display:grid;place-items:center;flex-shrink:0;
-   border-radius:50%;overflow:hidden;
-   background:radial-gradient(circle,#777b83 0 5%,#292c32 6% 9%,#555961 10% 12%,#24272d 13% 100%);
-   border:1px solid #73778066;
-   box-shadow:inset 0 0 0 2px #ffffff08,0 5px 15px #0007;
-   color:transparent;
- }
- .cover{width:62px;height:62px}
- .live-cover{width:54px;height:54px}
- .cover:before,.live-cover:before{
-   content:"";position:absolute;inset:5px;border-radius:50%;
-   border:1px solid #aeb2ba55;
-   box-shadow:0 0 0 4px #ffffff08,0 0 0 8px #ffffff06,0 0 0 12px #ffffff05;
- }
- .cover:after,.live-cover:after{
-   content:"";position:absolute;width:9px;height:9px;border-radius:50%;
-   background:#aeb2ba;border:2px solid #34373e;
-   box-shadow:0 0 0 1px #111;
- }
- .player-shell{
-   margin-top:13px;padding:7px 10px 6px;border:1px solid #ffffff12;
-   border-radius:13px;background:#191b20;
- }
- audio{display:block;width:100%;height:42px;margin:0;filter:grayscale(1)}
- audio::-webkit-media-controls-panel{background:#34373d}
- .live-box,.live-now{background:#17191e;border-color:#ffffff12}
-
-
-/* CUSTOM SOMMELIER PLAYER */
-.custom-player{display:flex;align-items:center;gap:11px;margin-top:14px;padding:10px 12px;border:1px solid #ffffff12;border-radius:17px;background:linear-gradient(115deg,#20251b,#17191f 72%);box-shadow:inset 0 1px #ffffff08}
-.audio-engine{display:none!important}
-.play-button{flex:0 0 37px;width:37px;height:37px;border:0;border-radius:50%;display:grid;place-items:center;padding:0 0 0 2px;background:var(--accent);color:#10120c;font-size:15px;font-weight:900;box-shadow:0 0 18px #c5ff4520;transition:transform .15s,box-shadow .15s}
-.play-button:active{transform:scale(.94)}
-.custom-player.is-playing .play-button{padding:0;background:#303b22;color:var(--accent);border:1px solid #c5ff4566;box-shadow:0 0 18px #c5ff4518}
-.player-main{flex:1;min-width:0}
-.player-progress-row{display:flex;justify-content:space-between;margin:0 1px 7px;color:#a6ac9c;font-size:10px;font-variant-numeric:tabular-nums;letter-spacing:.3px}
-.seekbar{display:block;width:100%;height:4px;margin:0;padding:0;border:0;border-radius:99px;outline:none;appearance:none;-webkit-appearance:none;background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--progress,0%),#41453d var(--progress,0%),#41453d 100%);cursor:pointer}
-.seekbar::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border:2px solid #171a13;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px #c5ff4540}
-.seekbar::-moz-range-thumb{width:8px;height:8px;border:2px solid #171a13;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px #c5ff4540}
-.player-mark{width:25px;text-align:center;color:#8d9d6d;font-size:17px;opacity:.8}
-
-
-.coming-overlay{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:24px;background:#050609c9;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);animation:comingFade .18s ease}
-.coming-modal{width:min(100%,340px);padding:27px 23px 21px;border:1px solid #c5ff4533;border-radius:24px;background:linear-gradient(145deg,#20251b,#15171d 72%);box-shadow:0 22px 70px #000b;text-align:center;animation:comingPop .2s ease}
-.coming-mark{width:54px;height:54px;margin:0 auto 17px;border:1px solid #c5ff4544;border-radius:18px;display:grid;place-items:center;background:#c5ff4512;color:var(--accent);font-size:24px}
-.coming-modal h2{margin:0 0 8px;font-size:22px;letter-spacing:-.5px}
-.coming-modal p{margin:0;color:#a5a9b3;font-size:13px;line-height:1.55}
-.coming-close{width:100%;margin-top:22px;padding:12px;border:0;border-radius:13px;background:var(--accent);color:#111;font-weight:850}
-@keyframes comingFade{from{opacity:0}to{opacity:1}}@keyframes comingPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-
- .bottom .nav-avatar{display:inline-grid;width:20px;height:20px;flex:0 0 20px;font-size:10px;vertical-align:middle;margin-right:3px;box-shadow:none}\n.profile-admin-tools{border-color:#ff687044;background:linear-gradient(145deg,#25191d,#15171d)}.profile-admin-tools>p{font-size:12px;line-height:1.5;margin:9px 0 14px}.profile-danger-button{width:100%;padding:13px 14px;border:1px solid #ff687066;border-radius:14px;background:linear-gradient(145deg,#54252c,#351b22);color:#ffdce0;font-weight:850}.profile-danger-button:disabled{opacity:.55}</style></head><body>
+:root{color-scheme:dark;--bg:#090912;--panel:#131321;--panel2:#19192b;--line:#2b2944;--text:#f7f5ff;--muted:#9895ad;--violet:#a78bfa;--pink:#ed77c8;--cyan:#83e5f5;--glow:#8b5cf6}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 10% -10%,#572c9a55,transparent 38%),radial-gradient(ellipse at 100% 28%,#9b3b8740,transparent 32%),var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}.app{width:min(100%,760px);margin:auto;padding:calc(env(safe-area-inset-top) + 18px) 17px calc(110px + env(safe-area-inset-bottom))}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}.brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:950;letter-spacing:2px}.brand-mark{width:35px;height:35px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#b79aff,#7445d9);box-shadow:0 0 25px #8b5cf655;color:#100b20;font-size:19px}.brand span{color:#c6a9ff}.avatar{width:39px;height:39px;border-radius:50%;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(145deg,#bd9cff,#7148c7);color:#160e27;font-weight:900;border:1px solid #ffffff2a}.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.eyebrow{font-size:10px;font-weight:850;letter-spacing:2.5px;color:var(--violet);text-transform:uppercase}.hero{position:relative;overflow:hidden;padding:22px 20px 21px;border:1px solid #bba2ff26;border-radius:25px;background:linear-gradient(125deg,#211b39ed,#171629e8 58%,#2b1834ed);box-shadow:0 18px 48px #0005,inset 0 1px #ffffff12}.hero:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #c6a9ff20;border-radius:50%;right:-65px;top:-85px;box-shadow:0 0 0 15px #c6a9ff08,0 0 0 32px #c6a9ff06,0 0 65px #9c67ff35}.hero h1{position:relative;z-index:1;margin:10px 0 7px;font-size:34px;line-height:1.04;letter-spacing:-1.3px;max-width:390px}.hero p{position:relative;z-index:1;margin:0;color:#b8b2cd;font-size:13px;max-width:340px}.hero-stats{position:relative;z-index:1;display:flex;gap:23px;margin-top:20px}.stat b{display:block;font-size:19px;letter-spacing:-.5px}.stat small{color:#aaa4c1;font-size:10px;letter-spacing:.8px;text-transform:uppercase}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:25px 2px 12px}.section-head h2{margin:0;font-size:18px;letter-spacing:-.4px}.section-head small{color:var(--muted);font-size:11px}
+.search-wrap{display:flex;align-items:center;gap:10px;margin:17px 0 12px;padding:0 14px;height:47px;border:1px solid #ffffff18;border-radius:15px;background:#ffffff09}.search-wrap span{color:#aaa2c9}.search-wrap input{width:100%;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font-size:13px}.search-wrap input::placeholder{color:#77738d}
+.filters{display:flex;gap:8px;overflow:auto;padding:2px 0 5px;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}.chip{white-space:nowrap;padding:9px 14px;border:1px solid var(--line);border-radius:99px;background:#151424;color:#aaa5c0;font-size:12px;font-weight:750}.chip.active{background:#a78bfa1d;border-color:#a78bfa75;color:#d9c8ff;box-shadow:0 0 18px #8b5cf622}
+.card{position:relative;margin:12px 0;padding:16px;border:1px solid #ffffff16;border-radius:22px;background:linear-gradient(145deg,#1a192aee,#11111dec);box-shadow:0 14px 32px #0004;overflow:hidden}.card:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#ffffff08,transparent 40%,#a78bfa06)}.card>*{position:relative;z-index:1}
+.track-head{display:flex;align-items:center;gap:13px}.cover{width:61px;height:61px;flex:0 0 61px;display:grid;place-items:center;position:relative;overflow:hidden;border-radius:17px;background:radial-gradient(circle at 30% 20%,#f0b5ff,#9a5be9 42%,#37205e 100%);box-shadow:0 7px 22px #8b5cf633}.cover:before{content:"";position:absolute;width:39px;height:39px;border:1px solid #ffffff77;border-radius:50%;box-shadow:0 0 0 5px #ffffff17,0 0 0 10px #ffffff0d}.cover:after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:#20152e;border:2px solid #e8c5ff}.cover.alt{background:radial-gradient(circle at 25% 20%,#a7f2f7,#4d94c4 43%,#192e55)}.cover.alt2{background:radial-gradient(circle at 25% 20%,#ffc3db,#bd5b9c 43%,#51274d)}.track-meta{flex:1;min-width:0}.track-meta h3{margin:0 0 4px;font-size:15px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.track-meta p{margin:0;color:var(--muted);font-size:12px}.track-badge{display:inline-flex;align-items:center;gap:5px;margin-top:7px;color:#cbb6ff;font-size:10px;font-weight:800;letter-spacing:.5px}
+.score{min-width:53px;text-align:right}.score b{display:block;color:#d3bcff;font-size:19px;letter-spacing:-.5px}.score small{color:var(--muted);font-size:10px}
+.player{display:flex;align-items:center;gap:11px;margin-top:15px;padding:10px 12px;border:1px solid #ffffff13;border-radius:15px;background:linear-gradient(110deg,#28213d,#181727)}.play{width:37px;height:37px;flex:0 0 37px;border:0;border-radius:50%;background:linear-gradient(145deg,#c8adff,#9368e8);color:#1b1230;font-weight:950;box-shadow:0 0 20px #9a72e83b}.player-main{flex:1;min-width:0}.player-time{display:flex;justify-content:space-between;margin-bottom:6px;color:#aaa3c1;font-size:10px;font-variant-numeric:tabular-nums}.seek{display:block;width:100%;height:4px;margin:0;appearance:none;border:0;border-radius:10px;outline:0;background:linear-gradient(to right,#b99aff 0%,#b99aff var(--progress,0%),#4a435c var(--progress,0%),#4a435c 100%)}.seek::-webkit-slider-thumb{appearance:none;width:10px;height:10px;border-radius:50%;background:#e2d4ff;box-shadow:0 0 0 3px #a78bfa30}.player-note{color:#9e8bc5;font-size:17px}
+.rating-line{display:flex;justify-content:space-between;align-items:center;margin:13px 2px 0;color:#aaa4bd;font-size:11px}.rating-line strong{color:#d8c6ff;font-size:12px}.rate-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:13px;padding:12px 14px;border:1px solid #a78bfa35;border-radius:14px;background:#a78bfa12;color:#d7c6ff;font-size:12px;font-weight:850}.rate-panel{display:none;margin-top:12px;padding:14px;border:1px solid #ffffff13;border-radius:15px;background:#0d0d18}.rate-panel.open{display:grid;gap:13px}.criterion-head{display:flex;justify-content:space-between;color:#c8c2d7;font-size:12px}.criterion-head b{color:#d6c1ff}.criterion input{width:100%;accent-color:#a78bfa}.ends{display:flex;justify-content:space-between;color:#716b83;font-size:9px}.submit{width:100%;padding:12px;border:0;border-radius:12px;background:linear-gradient(100deg,#c4a8ff,#9b72ec);color:#170f29;font-weight:900}.result{display:none;padding:10px;border-radius:10px;background:#a78bfa14;color:#d7c6ff;font-size:12px;text-align:center}.result.show{display:block}
+.delete{position:absolute;right:13px;top:13px;z-index:3;width:29px;height:29px;border:1px solid #ffffff20;border-radius:50%;background:#ffffff0b;color:#bdb5ce;font-size:18px}.track-head.admin{padding-right:29px}
+.empty{padding:27px 18px;text-align:center;color:#aaa4bd;font-size:13px}.empty .empty-icon{font-size:30px;margin-bottom:10px;color:#b99aff}
+.rank-row{display:flex;align-items:center;gap:13px}.rank-num{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:11px;background:#a78bfa18;color:#cbb7ff;font-size:12px;font-weight:900}.rank-row .track-meta h3{font-size:13px}.rank-score{margin-left:auto;color:#d6c2ff;font-weight:900;font-size:17px}.profile-card{display:flex;align-items:center;gap:14px}.profile-card .avatar{width:58px;height:58px;flex:0 0 58px;font-size:21px}.profile-card h3{margin:0 0 4px}.profile-card p{margin:0;color:var(--muted);font-size:12px}.profile-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:13px}.profile-stat{padding:15px;border:1px solid #ffffff13;border-radius:16px;background:#ffffff08}.profile-stat b{display:block;font-size:21px}.profile-stat small{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.8px}
+.status{margin:17px 0;text-align:center;color:#77718c;font-size:10px}.bottom{position:fixed;z-index:20;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;gap:5px;padding:8px;border:1px solid #ffffff25;border-radius:22px;background:#171526d9;backdrop-filter:blur(24px) saturate(160%);box-shadow:0 12px 40px #000a,inset 0 1px #ffffff12}.bottom button{flex:1;min-height:46px;border:1px solid transparent;border-radius:15px;background:transparent;color:#8f8aa6;font-size:11px;font-weight:800}.bottom button span{display:block;margin-bottom:2px;font-size:17px}.bottom button.active{border-color:#a78bfa45;background:#a78bfa18;color:#d7c5ff;box-shadow:inset 0 1px #ffffff10}
+.toast{position:fixed;z-index:50;left:18px;right:18px;bottom:calc(86px + env(safe-area-inset-bottom));padding:12px 15px;border:1px solid #a78bfa55;border-radius:14px;background:#211b35;color:#e5d9ff;text-align:center;font-size:12px;box-shadow:0 12px 30px #0008}
+@media(min-width:560px){.app{padding-top:28px}.hero{padding:28px}.hero h1{font-size:40px}.card{padding:19px}}
+</style>
+</head>
+<body>
 <main class="app">
-<header class="top"><div class="brand">МУЗЫКАЛЬНЫЙ <span>СОМЕЛЬЕ</span></div><div class="avatar" id="avatar">?</div></header>
-<div class="eyebrow">ТВОЯ МУЗЫКАЛЬНАЯ СЦЕНА</div><div id="uploadSlot"></div><h1 id="heading">Слушаем. Оцениваем.</h1><p class="sub" id="sub">Открывай новые треки и решай, кто сегодня звучит громче.</p>
-<section id="content"></section><div class="status" id="status">Подключаем базу…</div>
+<header class="topbar"><div class="brand"><div class="brand-mark">∿</div>SON<span>AR</span></div><div class="avatar" id="headerAvatar">S</div></header>
+<section class="hero"><div class="eyebrow">Твоя музыкальная сцена</div><h1>Слушай новое.<br>Находи своё.</h1><p>Музыка без случайных алгоритмов. Только свежие треки и честные оценки сообщества.</p><div class="hero-stats"><div class="stat"><b id="trackCount">—</b><small>треков</small></div><div class="stat"><b id="artistCount">—</b><small>авторов</small></div><div class="stat"><b>10/10</b><small>шкала оценки</small></div></div></section>
+<div class="section-head"><h2 id="pageTitle">Свежие релизы</h2><small id="pageHint">СООБЩЕСТВО SONAR</small></div>
+<div id="feedTools"><label class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="Найти трек или автора..."></label><div class="filters"><button class="chip active" data-sort="new">Новые</button><button class="chip" data-sort="top">Лучшие</button><button class="chip" data-sort="unrated">Без оценок</button></div></div>
+<section id="content"></section><div class="status" id="status">Подключаем SONAR…</div>
 </main>
-<nav class="bottom">
-<button data-page="feed" class="active">♫ Лента</button><button data-page="rating">♛ Рейтинг</button><button data-page="live">● Эфир</button><button data-page="profile">☺ Профиль</button>
-</nav>
+<nav class="bottom"><button data-page="feed" class="active"><span>⌂</span>Лента</button><button data-page="rating"><span>✦</span>Топ</button><button data-page="profile"><span>◉</span>Профиль</button></nav>
 <script>
-(() => {
-  const API_BASE = "https://sonar-bot-production-b31427e9.up.railway.app";
-  const SUPABASE_URL = "https://dqzzvlwzaynidvabwzug.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_ITHwOsmgoL0RJM20V1MUNg_EZNHyMvr";
-  const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-  const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-  const user = tg?.initDataUnsafe?.user;
-  const safe = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const isAdmin = String(user?.id || "") === "8730279625";
-  document.documentElement.classList.toggle("is-admin", isAdmin);
-  const avatarInitial = (user?.first_name || user?.username || "?").trim().charAt(0).toUpperCase() || "?";
-  function avatarHTML(extraClass=""){const photo=user?.photo_url;return '<div class="avatar '+extraClass+' '+(photo?'has-photo':'')+'"><span>'+safe(avatarInitial)+'</span>'+(photo?'<img src="'+safe(photo)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove();this.parentElement.classList.remove(\'has-photo\')">':'')+'</div>';}
-  const profileNavButton=document.querySelector('[data-page="profile"]');if(profileNavButton)profileNavButton.innerHTML=avatarHTML("nav-avatar")+"Профиль";
-  const headerAvatar=document.getElementById("avatar");headerAvatar.classList.toggle("has-photo",!!user?.photo_url);headerAvatar.innerHTML='<span>'+safe(avatarInitial)+'</span>'+(user?.photo_url?'<img src="'+safe(user.photo_url)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove();this.parentElement.classList.remove(\'has-photo\')">':'');
-  let tracks = [], ratingSummaries = {}, trackComments = {}, liveQueue = [], liveSession = null, page = "feed", trackLoadVersion = 0;
-  const content = document.getElementById("content"), status = document.getElementById("status");
-  const adminOnlyStatusStyle = document.createElement("style");
-  adminOnlyStatusStyle.textContent = ".status{display:none}.is-admin .status{display:block}";
-  document.head.appendChild(adminOnlyStatusStyle);
-  function trackCardHTML(t){return `<article class="card" data-track-card="${safe(t.id)}">
-        <div class="track"><div class="info"><b>${safe(t.title)}</b><small class="hint">Автор: ${t.author_username ? "@"+safe(t.author_username) : "без Telegram-ника"}</small></div></div>
-        ${trackComments[t.id] ? `<div class="track-note"><b>От автора</b><p>${safe(trackComments[t.id])}</p></div>` : ""}
-        ${t.audio_url ? `<div class="custom-player" data-audio-player><audio class="audio-engine" preload="none" src="${safe(t.audio_url)}"></audio><button class="play-button" type="button" data-player-toggle aria-label="Воспроизвести">▶</button><div class="player-main"><div class="player-progress-row"><span data-player-current>0:00</span><span data-player-duration>0:00</span></div><input class="seekbar" type="range" min="0" max="0" step="0.1" value="0" data-player-seek aria-label="Перемотка трека"></div><span class="player-mark">♪</span></div>` : ""}
-        <div class="hint" data-rating-summary="${safe(t.id)}" style="margin:8px 2px 2px;font-size:12px">⭐ ${ratingSummaries[t.id] ? Number(ratingSummaries[t.id].avg_score).toFixed(1)+"/10 · "+ratingSummaries[t.id].votes_count+" оценок" : "Пока нет оценок"}</div>
-        ${isAdmin ? `<button class="admin-delete" type="button" title="Удалить трек" aria-label="Удалить трек" data-delete-track="${safe(t.id)}">×</button>` : ""}
-        ${Number(t.owner_id)!==Number(user?.id) ? `<button class="rate-toggle" type="button" data-rating-toggle="${safe(t.id)}"><span>Оценить трек</span><span>＋</span></button>
-        <div class="rating-panel" data-rating-panel="${safe(t.id)}">
-        ${[["Звучание","sound"],["Вокал / исполнение","performance"],["Бит и аранжировка","arrangement"],["Атмосфера и эмоции","emotion"],["Оригинальность","originality"]].map(([label,key])=>`<label class="criterion"><span class="criterion-head"><span>${label}</span><b class="criterion-value">5/10</b></span><input type="range" min="1" max="10" step="1" value="5" data-criterion="${key}"><span class="range-ends"><span>1 · слабо</span><span>10 · топ</span></span></label>`).join("")}
-          <button class="rate-submit" type="button" data-submit-rating="${safe(t.id)}">Подвести итог</button>
-          <div class="rating-result" data-rating-result="${safe(t.id)}" aria-live="polite"></div>
-        </div>` : `<div class="hint" style="margin-top:12px">Это твой трек. Себя не оцениваем 🙂</div>`}
-      </article>`;}
-
-  function playerTime(value){
-    if(!Number.isFinite(value)||value<0)return "0:00";
-    const seconds=Math.floor(value);
-    return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
-  }
-  function updatePlayer(player){
-    const audio=player.querySelector("audio");
-    if(!audio)return;
-    const seek=player.querySelector("[data-player-seek]");
-    const current=player.querySelector("[data-player-current]");
-    const duration=player.querySelector("[data-player-duration]");
-    const total=Number.isFinite(audio.duration)?audio.duration:0;
-    const position=Number.isFinite(audio.currentTime)?audio.currentTime:0;
-    if(current)current.textContent=playerTime(position);
-    if(duration)duration.textContent=playerTime(total);
-    if(seek){
-      seek.max=String(total||0);
-      seek.value=String(Math.min(position,total||0));
-      seek.style.setProperty("--progress",total?((position/total)*100)+"%":"0%");
-    }
-    const playing=!audio.paused&&!audio.ended;
-    player.classList.toggle("is-playing",playing);
-    const button=player.querySelector("[data-player-toggle]");
-    if(button){button.textContent=playing?"Ⅱ":"▶";button.setAttribute("aria-label",playing?"Пауза":"Воспроизвести");}
-  }
-  function setupAudioPlayers(root){
-    root.querySelectorAll("[data-audio-player]").forEach(player=>{
-      if(player.dataset.playerReady)return;
-      const audio=player.querySelector("audio");
-      const seek=player.querySelector("[data-player-seek]");
-      if(!audio)return;
-      player.dataset.playerReady="1";
-      ["loadedmetadata","durationchange","timeupdate","play","pause","ended","emptied"].forEach(eventName=>audio.addEventListener(eventName,()=>updatePlayer(player)));
-      if(seek)seek.addEventListener("input",()=>{
-        if(Number.isFinite(audio.duration)){audio.currentTime=Number(seek.value);updatePlayer(player);}
-      });
-      updatePlayer(player);
-    });
-  }
-  function syncFeed(){
-    if(page!=="feed")return;
-    const existing=new Map([...content.querySelectorAll("[data-track-card]")].map(node=>[node.dataset.trackCard,node]));
-    for(const [id,node] of existing){const label=node.querySelector("[data-rating-summary]");const summary=ratingSummaries[id];if(label)label.textContent=summary?"⭐ "+Number(summary.avg_score).toFixed(1)+"/10 · "+summary.votes_count+" оценок":"⭐ Пока нет оценок";}
-    const wanted=new Set(tracks.map(t=>String(t.id)));
-    // Удаляем только карточки удалённых треков. Существующие карточки и audio-элементы не перемещаем.
-    for(const [id,node] of existing){if(!wanted.has(id))node.remove();}
-    // Синхронизируем порядок карточек с tracks: новые записи всегда сверху.
-    // Перемещаем существующие DOM-узлы, поэтому уже играющие аудио не перезапускаются.
-    let anchor=content.firstChild;
-    for(const track of tracks){
-      const id=String(track.id);
-      let card=existing.get(id);
-      if(!card){
-        const holder=document.createElement("div");
-        holder.innerHTML=trackCardHTML(track).trim();
-        card=holder.firstElementChild;
-      }
-      if(!card)continue;
-      if(card!==anchor)content.insertBefore(card,anchor||content.querySelector(".feed-empty")||null);
-      anchor=card.nextSibling;
-    }
-    const empty=content.querySelector(".feed-empty");
-    if(tracks.length&&empty)empty.remove();
-    if(!tracks.length&&!empty){
-      const emptyNode=document.createElement("div");
-      emptyNode.className="card empty feed-empty";
-      emptyNode.textContent="Пока нет треков. Отправь аудио в комментарии под постом с фразой «Трек под этот пост».";
-      content.appendChild(emptyNode);
-    }
-    setupAudioPlayers(content);
-  }
-  function render(){
-    document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
-    const headings = {
-      feed:["Слушаем. Оцениваем.","Открывай новые треки и решай, кто сегодня звучит громче."],
-      rating:["Рейтинг участников","Здесь будет таблица лидеров сообщества."],
-      live:["Прямой эфир","Слушай треки участников и следи за общей очередью."],
-      profile:["Твой профиль","Твоя музыкальная история и статистика."]
-    };
-    document.getElementById("heading").textContent=headings[page][0];
-    document.getElementById("sub").textContent=headings[page][1];
-    const uploadSlot=document.getElementById("uploadSlot");
-    if(page==="feed"){
-      uploadSlot.innerHTML="";
-      content.innerHTML = tracks.length ? tracks.map(trackCardHTML).join("") : `<div class="card empty feed-empty">Пока нет треков. Отправь аудио в комментарии под постом с фразой «Трек под этот пост».</div>`;
-    } else { uploadSlot.innerHTML=""; }
-    if(page==="rating") { const ranked=tracks.filter(t=>ratingSummaries[t.id]).sort((a,b)=>Number(ratingSummaries[b.id].avg_score)-Number(ratingSummaries[a.id].avg_score)||Number(ratingSummaries[b.id].votes_count)-Number(ratingSummaries[a.id].votes_count)); content.innerHTML=ranked.length ? ranked.map((t,i)=>`<div class="card"><div class="track"><div class="info"><b>${safe(t.title)}</b><small class="hint">Автор: ${t.author_username?"@"+safe(t.author_username):"без Telegram-ника"}</small></div><b style="color:var(--accent);white-space:nowrap">${Number(ratingSummaries[t.id].avg_score).toFixed(1)}/10</b></div><small class="hint">${ratingSummaries[t.id].votes_count} оценок</small></div>`).join("") : '<div class="card empty">Пока никто не оценил треки. Будь первым!</div>'; }
-    else if(page==="live"){
-      const current = liveQueue.find(x=>x.status==="playing") || (liveSession?.current_queue_id ? liveQueue.find(x=>String(x.id)===String(liveSession.current_queue_id)) : null);
-      const waiting = liveQueue.filter(x=>x.status!=="playing");
-      content.innerHTML = `
-        <div class="live-head"><span class="tag">МУЗЫКАЛЬНОЕ СООБЩЕСТВО</span><span class="live-badge" id="liveBadge">${liveSession?.is_live ? "● ПРЯМОЙ ЭФИР" : "● ЭФИР ОСТАНОВЛЕН"}</span></div>
-        <div class="live-box"><div class="tag">ВЕДУЩИЙ ЭФИРА</div><b style="display:block;margin-top:10px">${safe(liveSession?.admin_name || "Администратор")}</b><small class="muted">Общая очередь сообщества</small>${isAdmin ? `<button class="live-admin-action ${liveSession?.is_live ? "stop" : ""}" type="button" data-live-toggle>${liveSession?.is_live ? "Завершить эфир" : "Запустить прямой эфир"}</button>` : ""}</div>
-        <div class="live-now"><div class="tag">♫ СЕЙЧАС ИГРАЕТ</div>
-          ${current ? `<div class="live-track"><div class="live-cover" aria-hidden="true"></div><div class="info"><b>${safe(current.track_title)}</b><small>${safe(current.artist || current.username || "Участник")}</small></div></div>${current.audio_url ? `<div class="custom-player" data-audio-player><audio class="audio-engine" preload="none" src="${safe(current.audio_url)}"></audio><button class="play-button" type="button" data-player-toggle aria-label="Воспроизвести">▶</button><div class="player-main"><div class="player-progress-row"><span data-player-current>0:00</span><span data-player-duration>0:00</span></div><input class="seekbar" type="range" min="0" max="0" step="0.1" value="0" data-player-seek aria-label="Перемотка трека"></div><span class="player-mark">♪</span></div>` : ""}` : '<div class="empty">Сейчас ничего не играет</div>'}
-        </div>
-        <div class="live-head" style="margin:22px 2px 12px"><b>Очередь треков</b><span class="muted">${waiting.length} ожидают</span></div>
-        <div class="queue">${waiting.length ? waiting.map((x,i)=>`<div class="queue-item"><div class="queue-num">${String(i+1).padStart(2,"0")}</div><div class="info"><b>${safe(x.track_title)}</b><small>${safe(x.artist || x.username || "Участник")}</small></div><span class="queue-state">ОЖИДАЕТ</span></div>`).join("") : '<div class="card empty">Очередь пока пуста</div>'}</div>
-        ${isAdmin ? '<p class="hint" style="font-size:11px;margin:14px 3px">Техническая информация: очередь обновляется из Supabase. Управление эфиром доступно только через защищённые действия администратора.</p>' : ""}`;
-    } else if(page==="profile") content.innerHTML=`<div class="card"><div class="track">${avatarHTML("profile-avatar")}<div><b>${safe(user?.first_name || "Гость")}</b><small class="hint">${user?.username ? "@"+safe(user.username) : "Участник"}</small></div></div>${isAdmin ? '<p class="hint">Уведомления о новых оценках пока не подключены.</p>' : ""}</div>`;
-    setupAudioPlayers(content);
-  }
-  async function loadTracks(){
-    const loadVersion=++trackLoadVersion;
-    if(!tg?.initData){status.textContent="Открой Mini App через Telegram.";return;}
-    status.textContent="Загружаем треки SONAR…";
-    try{
-      const response=await fetch(API_BASE+"/api/tracks",{headers:{"X-Telegram-Init-Data":tg.initData}});
-      const result=await response.json().catch(()=>({}));
-      if(!response.ok)throw new Error(result.error||("Ошибка загрузки: "+response.status));
-      if(loadVersion!==trackLoadVersion)return;
-      tracks=result.tracks||[];
-      ratingSummaries={};
-      trackComments={};
-      tracks.forEach(t=>{if(t.avg_score!==null)ratingSummaries[t.id]={avg_score:t.avg_score,votes_count:t.votes_count};});
-      status.textContent="SONAR подключён · треков: "+tracks.length;
-      if(page==="feed")syncFeed();else render();
-    }catch(error){
-      console.error("SONAR tracks:",error);
-      status.textContent=error.message||"Не удалось загрузить треки SONAR.";
-    }
-  }
-  async function loadLive(){
-    if(!db)return;
-    const [sessionResult,queueResult] = await Promise.all([
-      db.from("live_sessions").select("id,is_live,current_queue_id,admin_name,updated_at").eq("id",1).maybeSingle(),
-      db.from("live_queue").select("id,track_title,artist,audio_url,username,status,position,created_at").in("status",["waiting","playing"]).order("position",{ascending:true}).order("created_at",{ascending:true})
-    ]);
-    if(sessionResult.error) console.warn("Live session:",sessionResult.error.message);
-    if(queueResult.error) console.warn("Live queue:",queueResult.error.message);
-    liveSession=sessionResult.data||null;liveQueue=queueResult.data||[];
-    if(page==="live")render();
-  }
-  async function deleteTrack(trackId) {
-    if(!tg?.initData){status.textContent="Открой Mini App через Telegram.";return;}
-    status.textContent="Удаляем трек…";
-    try{
-      const response=await fetch(API_BASE+"/api/delete",{
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({initData:tg.initData,trackId})
-      });
-      const result=await response.json().catch(()=>({}));
-      if(!response.ok)throw new Error(result.error||"Не удалось удалить трек.");
-      await loadTracks();
-      status.textContent=result.storageWarning||"Трек и все его оценки удалены.";
-      tg?.HapticFeedback?.notificationOccurred("success");
-    }catch(error){
-      console.error("Track deletion:",error);
-      status.textContent=error.message||"Ошибка удаления трека.";
-      tg?.HapticFeedback?.notificationOccurred("error");
-    }
-  }
-
-  document.addEventListener("input",e=>{const slider=e.target.closest("[data-criterion]");if(slider){const output=slider.closest(".criterion").querySelector(".criterion-value");if(output)output.textContent=slider.value+"/10";}});
-
-  function showComingSoon(){
-    if(document.querySelector(".coming-overlay"))return;
-    const overlay=document.createElement("div");
-    overlay.className="coming-overlay";
-    overlay.innerHTML='<div class="coming-modal" role="dialog" aria-modal="true" aria-labelledby="comingTitle"><div class="coming-mark">♫</div><h2 id="comingTitle">Скоро появится</h2><p>Мы готовим музыкальный эфир. Совсем скоро здесь будет что послушать.</p><button class="coming-close" type="button">Понятно</button></div>';
-    document.body.appendChild(overlay);
-    const close=()=>overlay.remove();
-    overlay.querySelector(".coming-close").addEventListener("click",close);
-    overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
-  }
-  document.addEventListener("click",async e=>{
-    const tab=e.target.closest("[data-page]"); if(tab){if(tab.dataset.page==="live"){showComingSoon();return;}page=tab.dataset.page;render();return;}
-    const playerButton=e.target.closest("[data-player-toggle]");
-    if(playerButton){
-      const player=playerButton.closest("[data-audio-player]");
-      const audio=player?.querySelector("audio");
-      if(!audio)return;
-      if(audio.paused){
-        document.querySelectorAll("[data-audio-player] audio").forEach(other=>{if(other!==audio)other.pause();});
-        audio.play().catch(error=>{console.warn("Audio playback:",error);status.textContent="Не удалось воспроизвести этот аудиофайл.";});
-      }else audio.pause();
-      return;
-    }
-    const deleteButton=e.target.closest("[data-delete-track]");
-    if(deleteButton){
-      const trackId=deleteButton.dataset.deleteTrack;
-      const ask=message=>{
-        if(typeof tg?.showConfirm==="function") tg.showConfirm(message, confirmed=>{if(confirmed) deleteTrack(trackId);});
-        else if(window.confirm(message)) deleteTrack(trackId);
-      };
-      ask("Удалить этот трек и все его оценки? Действие нельзя отменить.");
-      return;
-    }
-    const submitRating=e.target.closest("[data-submit-rating]"); if(submitRating){const panel=content.querySelector(`[data-rating-panel="${submitRating.dataset.submitRating}"]`);const sliders=[...panel.querySelectorAll("[data-criterion]")];const scores=Object.fromEntries(sliders.map(input=>[input.dataset.criterion,Number(input.value)]));const result=panel.querySelector("[data-rating-result]");submitRating.disabled=true;submitRating.textContent="Сохраняем оценку…";try{const response=await fetch(API_BASE+"/api/rate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg?.initData,trackId:submitRating.dataset.submitRating,scores})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Не удалось сохранить оценку");result.textContent="Оценка сохранена · средняя по треку: "+Number(data.summary.avg_score).toFixed(2)+"/10";result.classList.add("show");tg?.HapticFeedback?.notificationOccurred("success");await loadTracks();}catch(error){console.error("Rating submit:",error);result.textContent=error.message||"Не удалось сохранить оценку";result.classList.add("show");tg?.HapticFeedback?.notificationOccurred("error");}finally{submitRating.disabled=false;submitRating.textContent="Подвести итог";}return;}
-    const liveToggle=e.target.closest("[data-live-toggle]");
-    if(liveToggle){
-      if(!isAdmin || !tg?.initData)return;
-      const action=liveSession?.is_live ? "stop" : "start";
-      liveToggle.disabled=true;
-      liveToggle.textContent=action==="start"?"Запускаем эфир…":"Завершаем эфир…";
-      try{
-        const response=await fetch(SUPABASE_URL+"/functions/v1/start-live",{
-          method:"POST",
-          headers:{"Content-Type":"application/json",apikey:SUPABASE_KEY},
-          body:JSON.stringify({initData:tg.initData,action})
-        });
-        const result=await response.json().catch(()=>({}));
-        if(!response.ok)throw new Error(result.error||"Не удалось изменить статус эфира.");
-        await loadLive();
-        status.textContent=action==="start"?"Прямой эфир запущен.":"Прямой эфир завершён.";
-        tg?.HapticFeedback?.notificationOccurred("success");
-      }catch(error){
-        console.error("Live status:",error);
-        status.textContent=error.message||"Ошибка управления эфиром.";
-        tg?.HapticFeedback?.notificationOccurred("error");
-        liveToggle.disabled=false;
-        liveToggle.textContent=liveSession?.is_live?"Завершить эфир":"Запустить прямой эфир";
-      }
-      return;
-    }
-    const toggle=e.target.closest("[data-rating-toggle]"); if(toggle){const panel=content.querySelector(`[data-rating-panel="${toggle.dataset.ratingToggle}"]`);const opened=panel?.classList.toggle("open");toggle.querySelector("span:last-child").textContent=opened?"−":"＋";toggle.querySelector("span:first-child").textContent=opened?"Скрыть оценку":"Оценить трек";tg?.HapticFeedback?.impactOccurred("light");}
-  });
-  render();loadTracks();loadLive();
-  if(db){
-    db.channel("live-updates")
-      .on("postgres_changes",{event:"*",schema:"public",table:"live_sessions"},loadLive)
-      .on("postgres_changes",{event:"*",schema:"public",table:"live_queue"},loadLive)
-      .subscribe();
-    db.channel("track-updates")
-      .on("postgres_changes",{event:"*",schema:"public",table:"tracks"},loadTracks)
-      .subscribe();
-    // Резервная проверка на случай потери Realtime: раз в 90 секунд,
-    // только когда лента открыта и вкладка приложения видима.
-    setInterval(() => {
-      if (page === "feed" && document.visibilityState === "visible") loadTracks();
-    }, 90000);
-  }
+(function(){
+"use strict";
+var API_BASE="https://sonar-bot-production-b31427e9.up.railway.app";
+var tg=window.Telegram&&window.Telegram.WebApp;if(tg){tg.ready();tg.expand();}
+var user=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user||null;
+var ADMIN_ID="8730279625",isAdmin=String(user&&user.id||"")===ADMIN_ID;
+var tracks=[],page="feed",sortMode="new",searchText="",playing=null;
+var content=document.getElementById("content"),status=document.getElementById("status");
+var criteria=[["Звучание","sound"],["Вокал / исполнение","performance"],["Бит и аранжировка","arrangement"],["Атмосфера и эмоции","emotion"],["Оригинальность","originality"]];
+function safe(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function avatarHTML(){var name=(user&& (user.first_name||user.username)||"S").trim().charAt(0).toUpperCase();var photo=user&&user.photo_url;return '<div class="avatar">'+safe(name)+(photo?'<img src="'+safe(photo)+'" alt="" referrerpolicy="no-referrer">':"")+'</div>';}
+var headerAvatar=document.getElementById("headerAvatar");if(user&&user.photo_url){headerAvatar.innerHTML='<img src="'+safe(user.photo_url)+'" alt="">';}else{headerAvatar.textContent=(user&&(user.first_name||user.username)||"S").trim().charAt(0).toUpperCase();}
+function time(v){if(!isFinite(v)||v<0)return "0:00";var s=Math.floor(v);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+function filteredTracks(){var list=tracks.slice();if(searchText){var q=searchText.toLowerCase();list=list.filter(function(t){return String(t.title||"").toLowerCase().includes(q)||String(t.author_username||"").toLowerCase().includes(q);});}if(sortMode==="top")list.sort(function(a,b){return Number(b.avg_score||0)-Number(a.avg_score||0)||Number(b.votes_count||0)-Number(a.votes_count||0);});else if(sortMode==="unrated")list=list.filter(function(t){return !Number(t.votes_count||0);});else list.sort(function(a,b){return Number(b.id)-Number(a.id);});return list;}
+function playerHTML(t){if(!t.audio_url)return "";return '<div class="player" data-player><audio hidden preload="none" src="'+safe(t.audio_url)+'"></audio><button class="play" data-play type="button" aria-label="Воспроизвести">▶</button><div class="player-main"><div class="player-time"><span data-current>0:00</span><span data-duration>0:00</span></div><input class="seek" data-seek type="range" min="0" max="0" step="0.1" value="0" aria-label="Перемотка"></div><span class="player-note">♫</span></div>';}
+function cardHTML(t,i){var score=Number(t.avg_score||0),votes=Number(t.votes_count||0),mine=Number(t.owner_id)===Number(user&&user.id);var cover=i%3===1?" alt":i%3===2?" alt2":"";var out='<article class="card" data-track-card="'+safe(t.id)+'">';
+if(isAdmin)out+='<button class="delete" data-delete="'+safe(t.id)+'" aria-label="Удалить трек">×</button>';
+out+='<div class="track-head'+(isAdmin?' admin':'')+'"><div class="cover'+cover+'"></div><div class="track-meta"><h3>'+safe(t.title||"Без названия")+'</h3><p>'+(t.author_username?"@"+safe(t.author_username):"Автор SONAR")+'</p><div class="track-badge">✦ SONAR RELEASE</div></div><div class="score"><b>'+(votes?score.toFixed(1):"—")+'</b><small>'+(votes?"/10 · "+votes+" оценок":"без оценок")+'</small></div></div>';
+out+=playerHTML(t);
+if(mine)out+='<div class="rating-line"><span>Это твой релиз</span><strong>Авторский трек</strong></div>';
+else out+='<button class="rate-toggle" data-toggle="'+safe(t.id)+'"><span>Оценить релиз</span><span>＋</span></button><div class="rate-panel" data-panel="'+safe(t.id)+'">';
+criteria.forEach(function(c){out+='<label><div class="criterion-head"><span>'+c[0]+'</span><b data-value="'+c[1]+'">5/10</b></div><input type="range" min="1" max="10" step="1" value="5" data-criterion="'+c[1]+'"><div class="ends"><span>1 · слабо</span><span>10 · отлично</span></div></label>';});
+out+='<button class="submit" data-submit="'+safe(t.id)+'">Отправить оценку</button><div class="result" data-result="'+safe(t.id)+'"></div></div>';
+out+='</article>';return out;}
+function updatePlayer(p){var a=p.querySelector("audio");if(!a)return;var seek=p.querySelector("[data-seek]"),dur=isFinite(a.duration)?a.duration:0,pos=a.currentTime||0;p.querySelector("[data-current]").textContent=time(pos);p.querySelector("[data-duration]").textContent=time(dur);if(seek){seek.max=String(dur||0);seek.value=String(Math.min(pos,dur||0));seek.style.setProperty("--progress",dur?(pos/dur*100)+"%":"0%");}var b=p.querySelector("[data-play]");if(b)b.textContent=a.paused?"▶":"Ⅱ";}
+function setupPlayers(){content.querySelectorAll("[data-player]").forEach(function(p){if(p.dataset.ready)return;p.dataset.ready="1";var a=p.querySelector("audio"),seek=p.querySelector("[data-seek]");["loadedmetadata","durationchange","timeupdate","play","pause","ended"].forEach(function(ev){a.addEventListener(ev,function(){updatePlayer(p);});});seek.addEventListener("input",function(){if(isFinite(a.duration)){a.currentTime=Number(seek.value);updatePlayer(p);}});updatePlayer(p);});}
+function renderFeed(){document.getElementById("feedTools").style.display="block";var list=filteredTracks();content.innerHTML=list.length?list.map(cardHTML).join(""):'<div class="card empty"><div class="empty-icon">∿</div>'+(tracks.length?"Ничего не найдено. Попробуй изменить запрос.":"Пока здесь тихо. Отправь трек в комментарии под постом SONAR с фразой «Трек под этот пост».")+'</div>';setupPlayers();}
+function renderTop(){document.getElementById("feedTools").style.display="none";var list=tracks.filter(function(t){return Number(t.votes_count||0)>0;}).sort(function(a,b){return Number(b.avg_score||0)-Number(a.avg_score||0)||Number(b.votes_count||0)-Number(a.votes_count||0);});content.innerHTML=list.length?list.map(function(t,i){return '<div class="card"><div class="rank-row"><div class="rank-num">'+String(i+1).padStart(2,"0")+'</div><div class="track-meta"><h3>'+safe(t.title)+'</h3><p>'+(t.author_username?"@"+safe(t.author_username):"Автор SONAR")+' · '+Number(t.votes_count)+' оценок</p></div><div class="rank-score">'+Number(t.avg_score).toFixed(1)+'</div></div></div>';}).join(""):'<div class="card empty">Рейтинг появится, когда участники начнут оценивать релизы.</div>';}
+function renderProfile(){document.getElementById("feedTools").style.display="none";var mine=tracks.filter(function(t){return Number(t.owner_id)===Number(user&&user.id);});var rated=tracks.filter(function(t){return Number(t.votes_count||0)>0;}).length;var who=user?(user.first_name||"Участник"):"Гость";var nick=user&&user.username?"@"+user.username:"Профиль Telegram";content.innerHTML='<div class="card"><div class="profile-card">'+avatarHTML()+'<div><h3>'+safe(who)+'</h3><p>'+safe(nick)+'</p></div></div><div class="profile-grid"><div class="profile-stat"><b>'+mine.length+'</b><small>Мои релизы</small></div><div class="profile-stat"><b>'+rated+'</b><small>Оценённых треков</small></div></div></div><div class="section-head"><h2>Мои релизы</h2><small>ТВОЯ МУЗЫКА</small></div>'+(mine.length?mine.map(cardHTML).join(""):'<div class="card empty">Твои отправленные треки появятся здесь.</div>');setupPlayers();}
+function render(){document.querySelectorAll("[data-page]").forEach(function(b){b.classList.toggle("active",b.dataset.page===page);});var titles={feed:["Свежие релизы","СООБЩЕСТВО SONAR"],rating:["Топ сообщества","ЛУЧШИЕ ПО ОЦЕНКАМ"],profile:["Твой профиль","ТВОЯ МУЗЫКА"]};document.getElementById("pageTitle").textContent=titles[page][0];document.getElementById("pageHint").textContent=titles[page][1];if(page==="feed")renderFeed();else if(page==="rating")renderTop();else renderProfile();}
+function loadTracks(){if(!tg||!tg.initData){status.textContent="Открой Mini App через Telegram, чтобы загрузить ленту.";return;}status.textContent="Загружаем релизы…";fetch(API_BASE+"/api/tracks",{headers:{"X-Telegram-Init-Data":tg.initData}}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"Ошибка "+r.status);return d;});}).then(function(d){tracks=d.tracks||[];document.getElementById("trackCount").textContent=tracks.length;document.getElementById("artistCount").textContent=new Set(tracks.map(function(t){return t.author_username||t.owner_id||"unknown";})).size;status.textContent="SONAR на связи · "+tracks.length+" релизов";render();}).catch(function(e){console.error(e);status.textContent=e.message||"Не удалось подключиться к SONAR.";});}
+function toast(msg){var old=document.querySelector(".toast");if(old)old.remove();var el=document.createElement("div");el.className="toast";el.textContent=msg;document.body.appendChild(el);setTimeout(function(){el.remove();},2600);}
+document.addEventListener("click",function(e){var nav=e.target.closest("[data-page]");if(nav){page=nav.dataset.page;render();return;}var sort=e.target.closest("[data-sort]");if(sort){sortMode=sort.dataset.sort;document.querySelectorAll("[data-sort]").forEach(function(b){b.classList.toggle("active",b===sort);});renderFeed();return;}var play=e.target.closest("[data-play]");if(play){var p=play.closest("[data-player]"),a=p.querySelector("audio");content.querySelectorAll("[data-player] audio").forEach(function(other){if(other!==a)other.pause();});if(a.paused)a.play().catch(function(){toast("Не удалось воспроизвести этот файл.");});else a.pause();return;}var toggle=e.target.closest("[data-toggle]");if(toggle){var panel=content.querySelector('[data-panel="'+toggle.dataset.toggle+'"]');panel.classList.toggle("open");toggle.querySelector("span:last-child").textContent=panel.classList.contains("open")?"−":"＋";return;}var del=e.target.closest("[data-delete]");if(del){var id=del.dataset.delete;var ask=function(ok){if(ok)fetch(API_BASE+"/api/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg&&tg.initData,trackId:id})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"Не удалось удалить");return d;});}).then(function(){toast("Релиз удалён");loadTracks();}).catch(function(err){toast(err.message);});};if(tg&&tg.showConfirm)tg.showConfirm("Удалить релиз и все его оценки?",ask);else ask(window.confirm("Удалить релиз и все его оценки?"));return;}var submit=e.target.closest("[data-submit]");if(submit){var id=submit.dataset.submit,panel=content.querySelector('[data-panel="'+id+'"]'),scores={};panel.querySelectorAll("[data-criterion]").forEach(function(input){scores[input.dataset.criterion]=Number(input.value);});submit.disabled=true;submit.textContent="Сохраняем…";fetch(API_BASE+"/api/rate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg&&tg.initData,trackId:id,scores:scores})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"Не удалось сохранить оценку");return d;});}).then(function(d){var result=panel.querySelector("[data-result]");result.textContent="Оценка принята · средний балл "+Number(d.summary.avg_score).toFixed(1)+"/10";result.classList.add("show");if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred("success");loadTracks();}).catch(function(err){var result=panel.querySelector("[data-result]");result.textContent=err.message;result.classList.add("show");}).finally(function(){submit.disabled=false;submit.textContent="Отправить оценку";});}});
+document.addEventListener("input",function(e){if(e.target.id==="search"){searchText=e.target.value;renderFeed();var input=document.getElementById("search");input.focus();input.setSelectionRange(searchText.length,searchText.length);return;}var range=e.target.closest("[data-criterion]");if(range){var label=range.parentElement.querySelector('[data-value="'+range.dataset.criterion+'"]');if(label)label.textContent=range.value+"/10";}});
+render();loadTracks();setInterval(function(){if(document.visibilityState==="visible"&&page==="feed")loadTracks();},60000);
 })();
-</script></body></html>
+</script>
+</body>
+</html>
