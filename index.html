@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090810">
+<meta name="theme-color" content="#0d0e12">
+<meta name="description" content="SONAR — независимые музыкальные релизы и честная обратная связь сообщества.">
 <meta name="color-scheme" content="dark">
-<title>SONAR — music community</title>
+<title>SONAR 1.0 — музыкальное сообщество</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#090810;--surface:#12111c;--surface2:#191725;--surface3:#211e30;--line:#302b40;--text:#f6f1ff;--muted:#9891a9;--purple:#b59aff;--purple2:#8b65df;--pink:#ed9acb;--green:#9ee6c4;--gold:#f2d69a;--shadow:0 20px 60px #0007}
@@ -215,7 +216,7 @@ body{
 "use strict";
 var API_BASE="https://sonar-bot-production-b31427e9.up.railway.app";
 var tg=window.Telegram&&window.Telegram.WebApp;
-if(tg){tg.ready();tg.expand();try{tg.setHeaderColor("#090810");tg.setBackgroundColor("#090810");}catch(e){}}
+if(tg){tg.ready();tg.expand();try{tg.setHeaderColor("#0d0e12");tg.setBackgroundColor("#0d0e12");}catch(e){}}
 var user=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user||null;
 var ADMIN_ID="8730279625",isAdmin=String(user&&user.id||"")===ADMIN_ID;
 var tracks=[],page="feed",sortMode="new",searchText="",loadTimer=null,hasLoaded=false,loadError=null;
@@ -238,7 +239,7 @@ if(isAdmin)criteria.forEach(function(c){out+='<label class="criterion"><div clas
 if(isAdmin)out+='<div class="review-actions"><button class="submit save-review" data-submit="'+esc(t.id)+'" data-send="0">Оценить</button><button class="submit send-review" data-submit="'+esc(t.id)+'" data-send="1">Оценить и отправить участнику</button></div><div class="result" data-result="'+esc(t.id)+'"></div></div>';
 out+='</article>';return out;}
 function updatePlayer(p){var a=p.querySelector("audio"),seek=p.querySelector("[data-seek]");if(!a)return;var dur=isFinite(a.duration)?a.duration:0,pos=a.currentTime||0;p.querySelector("[data-current]").textContent=clock(pos);p.querySelector("[data-duration]").textContent=clock(dur);if(seek){seek.max=String(dur||0);seek.value=String(Math.min(pos,dur||0));seek.style.setProperty("--progress",dur?(pos/dur*100)+"%":"0%");}var b=p.querySelector("[data-play]");if(b)b.innerHTML=a.paused?'<svg viewBox="0 0 24 24"><path d="M7 4.8c0-.8.9-1.3 1.6-.9l11 6.4a1 1 0 0 1 0 1.8l-11 6.4c-.7.4-1.6-.1-1.6-.9z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';}
-function setupPlayers(){content.querySelectorAll("[data-player]").forEach(function(p){if(p.dataset.ready)return;p.dataset.ready="1";var a=p.querySelector("audio"),seek=p.querySelector("[data-seek]");["loadedmetadata","durationchange","timeupdate","play","pause","ended"].forEach(function(ev){a.addEventListener(ev,function(){updatePlayer(p);});});seek.addEventListener("input",function(){if(isFinite(a.duration)){a.currentTime=Number(seek.value);updatePlayer(p);}});updatePlayer(p);});}
+function setupPlayers(){content.querySelectorAll("[data-player]").forEach(function(p){if(p.dataset.ready)return;p.dataset.ready="1";var a=p.querySelector("audio"),seek=p.querySelector("[data-seek]");["loadedmetadata","durationchange","timeupdate","play","pause","ended"].forEach(function(ev){a.addEventListener(ev,function(){updatePlayer(p);});});a.addEventListener("error",function(){toast("Не удалось загрузить аудио. Попробуй ещё раз чуть позже.");});seek.addEventListener("input",function(){if(isFinite(a.duration)){a.currentTime=Number(seek.value);updatePlayer(p);}});updatePlayer(p);});}
 function emptyMarkup(title,copy){return'<div class="track-card empty"><div class="empty-symbol">∿</div><b>'+esc(title)+'</b><p>'+esc(copy)+'</p></div>';}
 function loadingMarkup(){return emptyMarkup("Загружаем релизы","Подключаемся к SONAR и собираем ленту сообщества.");}
 function errorMarkup(){return '<div class="track-card empty"><div class="empty-symbol">!</div><b>Не удалось загрузить ленту</b><p>Проверь соединение и повтори загрузку. Архив и оценки не затронуты.</p><button class="submit" type="button" data-retry style="max-width:210px;margin-top:15px">Повторить загрузку</button></div>';}
