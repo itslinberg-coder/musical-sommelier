@@ -4,7 +4,6 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101014"><title>Музыкальный сомелье</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{color-scheme:dark;--bg:#101014;--panel:#1b1b22;--muted:#92929e;--text:#f7f7fb;--accent:#c5ff45;--line:#30303a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -200,10 +199,10 @@ audio::-webkit-media-controls-panel{background:#252a20}
 </nav>
 <script>
 (() => {
+  const API_BASE = "https://sonar-bot-production-b31427e9.up.railway.app";
   const SUPABASE_URL = "https://dqzzvlwzaynidvabwzug.supabase.co";
   const SUPABASE_KEY = "sb_publishable_ITHwOsmgoL0RJM20V1MUNg_EZNHyMvr";
-  const configured = SUPABASE_URL.startsWith("https://") && SUPABASE_URL.endsWith(".supabase.co") && SUPABASE_KEY.startsWith("sb_publishable_");
-  const db = configured ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY) : null;
+  const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
   const user = tg?.initDataUnsafe?.user;
   const safe = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -224,7 +223,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
         ${t.audio_url ? `<div class="custom-player" data-audio-player><audio class="audio-engine" preload="none" src="${safe(t.audio_url)}"></audio><button class="play-button" type="button" data-player-toggle aria-label="Воспроизвести">▶</button><div class="player-main"><div class="player-progress-row"><span data-player-current>0:00</span><span data-player-duration>0:00</span></div><input class="seekbar" type="range" min="0" max="0" step="0.1" value="0" data-player-seek aria-label="Перемотка трека"></div><span class="player-mark">♪</span></div>` : ""}
         <div class="hint" data-rating-summary="${safe(t.id)}" style="margin:8px 2px 2px;font-size:12px">⭐ ${ratingSummaries[t.id] ? Number(ratingSummaries[t.id].avg_score).toFixed(1)+"/10 · "+ratingSummaries[t.id].votes_count+" оценок" : "Пока нет оценок"}</div>
         ${isAdmin ? `<button class="admin-delete" type="button" title="Удалить трек" aria-label="Удалить трек" data-delete-track="${safe(t.id)}">×</button>` : ""}
-        ${Number(t.user_id)!==Number(user?.id) ? `<button class="rate-toggle" type="button" data-rating-toggle="${safe(t.id)}"><span>Оценить трек</span><span>＋</span></button>
+        ${Number(t.owner_id)!==Number(user?.id) ? `<button class="rate-toggle" type="button" data-rating-toggle="${safe(t.id)}"><span>Оценить трек</span><span>＋</span></button>
         <div class="rating-panel" data-rating-panel="${safe(t.id)}">
         ${[["Звучание","sound"],["Вокал / исполнение","performance"],["Бит и аранжировка","arrangement"],["Атмосфера и эмоции","emotion"],["Оригинальность","originality"]].map(([label,key])=>`<label class="criterion"><span class="criterion-head"><span>${label}</span><b class="criterion-value">5/10</b></span><input type="range" min="1" max="10" step="1" value="5" data-criterion="${key}"><span class="range-ends"><span>1 · слабо</span><span>10 · топ</span></span></label>`).join("")}
           <button class="rate-submit" type="button" data-submit-rating="${safe(t.id)}">Подвести итог</button>
@@ -273,8 +272,6 @@ audio::-webkit-media-controls-panel{background:#252a20}
   }
   function syncFeed(){
     if(page!=="feed")return;
-    const form=document.getElementById("uploadForm");
-    if(!form){render();return;}
     const existing=new Map([...content.querySelectorAll("[data-track-card]")].map(node=>[node.dataset.trackCard,node]));
     for(const [id,node] of existing){const label=node.querySelector("[data-rating-summary]");const summary=ratingSummaries[id];if(label)label.textContent=summary?"⭐ "+Number(summary.avg_score).toFixed(1)+"/10 · "+summary.votes_count+" оценок":"⭐ Пока нет оценок";}
     const wanted=new Set(tracks.map(t=>String(t.id)));
@@ -317,8 +314,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
     document.getElementById("sub").textContent=headings[page][1];
     const uploadSlot=document.getElementById("uploadSlot");
     if(page==="feed"){
-      const uploadForm = '<form id="uploadForm" class="card upload-form"><b>Новый трек</b><label>Аудиофайл · до 20 МБ<input name="audio" type="file" accept="audio/*,audio/mp4,audio/x-m4a,audio/m4a,.mp3,.wav,.m4a,.aac,.ogg,.flac" required></label><label>Комментарий к треку · необязательно<textarea name="comment" maxlength="500" rows="3" placeholder="Расскажи, что стоит знать об этом треке…"></textarea></label><button type="submit">Опубликовать</button><small class="muted">Название берётся из имени MP3-, WAV- или M4A-файла без расширения. Если название определить нельзя — будет project 1. Автор определяется по Telegram-нику автоматически.</small></form>';
-      uploadSlot.innerHTML='<div class="upload-wrap"><button class="upload-toggle" type="button" data-upload-toggle aria-expanded="false"><span>＋ Опубликовать трек</span><span class="upload-chevron">⌄</span></button>'+uploadForm+'</div>';
+      uploadSlot.innerHTML="";
       content.innerHTML = tracks.length ? tracks.map(trackCardHTML).join("") : `<div class="card empty feed-empty">Пока нет опубликованных треков. Они появятся здесь, когда у записи в таблице tracks будет status = approved.</div>`;
     } else { uploadSlot.innerHTML=""; }
     if(page==="rating") { const ranked=tracks.filter(t=>ratingSummaries[t.id]).sort((a,b)=>Number(ratingSummaries[b.id].avg_score)-Number(ratingSummaries[a.id].avg_score)||Number(ratingSummaries[b.id].votes_count)-Number(ratingSummaries[a.id].votes_count)); content.innerHTML=ranked.length ? ranked.map((t,i)=>`<div class="card"><div class="track"><div class="info"><b>${safe(t.title)}</b><small class="hint">Автор: ${t.author_username?"@"+safe(t.author_username):"без Telegram-ника"}</small></div><b style="color:var(--accent);white-space:nowrap">${Number(ratingSummaries[t.id].avg_score).toFixed(1)}/10</b></div><small class="hint">${ratingSummaries[t.id].votes_count} оценок</small></div>`).join("") : '<div class="card empty">Пока никто не оценил треки. Будь первым!</div>'; }
@@ -334,16 +330,28 @@ audio::-webkit-media-controls-panel{background:#252a20}
         <div class="live-head" style="margin:22px 2px 12px"><b>Очередь треков</b><span class="muted">${waiting.length} ожидают</span></div>
         <div class="queue">${waiting.length ? waiting.map((x,i)=>`<div class="queue-item"><div class="queue-num">${String(i+1).padStart(2,"0")}</div><div class="info"><b>${safe(x.track_title)}</b><small>${safe(x.artist || x.username || "Участник")}</small></div><span class="queue-state">ОЖИДАЕТ</span></div>`).join("") : '<div class="card empty">Очередь пока пуста</div>'}</div>
         ${isAdmin ? '<p class="hint" style="font-size:11px;margin:14px 3px">Техническая информация: очередь обновляется из Supabase. Управление эфиром доступно только через защищённые действия администратора.</p>' : ""}`;
-    } else if(page==="profile") content.innerHTML=`<div class="card"><div class="track">${avatarHTML("profile-avatar")}<div><b>${safe(user?.first_name || "Гость")}</b><small class="hint">${user?.username ? "@"+safe(user.username) : "Участник"}</small></div></div>${isAdmin ? '<p class="hint">Уведомления о новых оценках пока не подключены.</p>' : ""}</div>${isAdmin ? '<div class="card profile-admin-tools"><b>Управление проектом</b><p class="hint">Полная очистка ленты: треки, оценки, комментарии и очередь. Профили участников останутся.</p><button class="profile-danger-button" type="button" data-clear-library>Очистить все треки и оценки</button></div>' : ""}`;
+    } else if(page==="profile") content.innerHTML=`<div class="card"><div class="track">${avatarHTML("profile-avatar")}<div><b>${safe(user?.first_name || "Гость")}</b><small class="hint">${user?.username ? "@"+safe(user.username) : "Участник"}</small></div></div>${isAdmin ? '<p class="hint">Уведомления о новых оценках пока не подключены.</p>' : ""}</div>`;
     setupAudioPlayers(content);
   }
   async function loadTracks(){
     const loadVersion=++trackLoadVersion;
-    if(!db){status.textContent="Проверь Project URL и Publishable key.";return;}
-    status.textContent="Загружаем данные из Supabase…";
-    const {data,error}=await db.from("tracks").select("id,user_id,title,artist,audio_url").eq("status","approved").order("created_at",{ascending:false}).order("id",{ascending:false});
-    if(error){console.error(error);status.textContent="Ошибка Supabase: "+error.message;return;}
-    const rows=data||[];const ids=[...new Set(rows.map(t=>t.user_id).filter(Boolean))];let authors={};if(ids.length){const {data:profiles,error:profileError}=await db.from("profiles").select("id,username").in("id",ids);if(profileError)console.warn("Track authors:",profileError.message);else (profiles||[]).forEach(p=>{authors[p.id]=p.username;});}ratingSummaries={};trackComments={};const trackIds=rows.map(t=>t.id);if(trackIds.length){const {data:ratings,error:ratingsError}=await db.from("track_rating_summary").select("*").in("track_id",trackIds);if(ratingsError)console.warn("Rating summary:",ratingsError.message);else (ratings||[]).forEach(r=>{ratingSummaries[r.track_id]=r;});const {data:notes,error:notesError}=await db.from("comments").select("track_id,body").in("track_id",trackIds).order("created_at",{ascending:true});if(notesError)console.warn("Track notes:",notesError.message);else (notes||[]).forEach(note=>{trackComments[note.track_id]=note.body;});}if(loadVersion!==trackLoadVersion)return;tracks=rows.map(t=>({...t,author_username:authors[t.user_id]||null}));status.textContent="Supabase подключён · треков: "+tracks.length;if(page==="feed")syncFeed();else render();
+    if(!tg?.initData){status.textContent="Открой Mini App через Telegram.";return;}
+    status.textContent="Загружаем треки SONAR…";
+    try{
+      const response=await fetch(API_BASE+"/api/tracks",{headers:{"X-Telegram-Init-Data":tg.initData}});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.error||("Ошибка загрузки: "+response.status));
+      if(loadVersion!==trackLoadVersion)return;
+      tracks=result.tracks||[];
+      ratingSummaries={};
+      trackComments={};
+      tracks.forEach(t=>{if(t.avg_score!==null)ratingSummaries[t.id]={avg_score:t.avg_score,votes_count:t.votes_count};});
+      status.textContent="SONAR подключён · треков: "+tracks.length;
+      if(page==="feed")syncFeed();else render();
+    }catch(error){
+      console.error("SONAR tracks:",error);
+      status.textContent=error.message||"Не удалось загрузить треки SONAR.";
+    }
   }
   async function loadLive(){
     if(!db)return;
@@ -356,130 +364,24 @@ audio::-webkit-media-controls-panel{background:#252a20}
     liveSession=sessionResult.data||null;liveQueue=queueResult.data||[];
     if(page==="live")render();
   }
-  async function uploadTrack(form, button, file) {
-    const body = new FormData();
-    body.append("initData", tg.initData);
-    const fileExtension = file.name.split(".").pop()?.toLowerCase() || "";
-    const fileTitle = ["mp3","wav","m4a"].includes(fileExtension) ? file.name.replace(/\\.[^.]+$/, "").trim() : "";
-    body.append("title", fileTitle || "project 1");
-    body.append("comment", form.elements.comment?.value.trim() || "");
-    body.append("audio", file);
-    button.disabled = true;
-    button.textContent = "Отправляем…";
-    status.textContent = "Загружаем трек…";
-    try {
-      const response = await fetch(SUPABASE_URL + "/functions/v1/submit-track", {
-        method: "POST",
-        headers: { apikey: SUPABASE_KEY },
-        body
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || ("Ошибка отправки: " + response.status));
-      form.reset();
-      await loadTracks();
-      let queueMessage = "";
-      if (result.track?.id) {
-        const { data: queueEntry, error: queueError } = await db
-          .from("live_queue")
-          .select("position,status")
-          .eq("track_id", result.track.id)
-          .maybeSingle();
-        if (queueError) {
-          console.warn("Track queue position:", queueError.message);
-        } else if (queueEntry) {
-          queueMessage = queueEntry.status === "playing"
-            ? "Твой трек уже играет в эфире!"
-            : `Место в очереди: №${queueEntry.position}.`;
-        }
-      }
-      status.textContent = queueMessage
-        ? "Трек опубликован. " + queueMessage
-        : "Трек опубликован и добавлен в ленту.";
-      tg?.HapticFeedback?.notificationOccurred("success");
-      tg?.showAlert?.(queueMessage
-        ? "Трек опубликован!\n" + queueMessage
-        : "Трек опубликован и добавлен в общую ленту.");
-    } catch (error) {
-      console.error("Track upload:", error);
-      status.textContent = error.message || "Не удалось отправить трек.";
-      tg?.HapticFeedback?.notificationOccurred("error");
-    } finally {
-      button.disabled = false;
-      button.textContent = "Опубликовать";
-    }
-  }
-
-  document.addEventListener("submit", e => {
-    const form = e.target.closest("#uploadForm");
-    if (!form) return;
-    e.preventDefault();
-    const button = form.querySelector('button[type="submit"]');
-    const file = form.elements.audio.files?.[0];
-    if (!tg?.initData) {
-      status.textContent = "Открой приложение через Telegram, чтобы отправить трек.";
-      tg?.showAlert?.("Для отправки трека открой Mini App через Telegram.");
-      return;
-    }
-    if (!file) {
-      status.textContent = "Сначала выбери аудиофайл.";
-      return;
-    }
-    uploadTrack(form, button, file);
-  });
   async function deleteTrack(trackId) {
-    if (!tg?.initData) {
-      status.textContent = "Открой Mini App через Telegram, чтобы управлять треками.";
-      return;
-    }
-    status.textContent = "Удаляем трек…";
-    try {
-      const response = await fetch(SUPABASE_URL + "/functions/v1/delete-track", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
-        body: JSON.stringify({ initData: tg.initData, trackId: Number(trackId) })
+    if(!tg?.initData){status.textContent="Открой Mini App через Telegram.";return;}
+    status.textContent="Удаляем трек…";
+    try{
+      const response=await fetch(API_BASE+"/api/delete",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({initData:tg.initData,trackId})
       });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || "Не удалось удалить трек.");
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.error||"Не удалось удалить трек.");
       await loadTracks();
-      status.textContent = result.storageWarning
-        ? "Трек удалён из базы, но файл в хранилище нужно проверить."
-        : "Трек и его оценки удалены.";
+      status.textContent=result.storageWarning||"Трек и все его оценки удалены.";
       tg?.HapticFeedback?.notificationOccurred("success");
-    } catch (error) {
-      console.error("Track deletion:", error);
-      status.textContent = error.message || "Ошибка удаления трека.";
+    }catch(error){
+      console.error("Track deletion:",error);
+      status.textContent=error.message||"Ошибка удаления трека.";
       tg?.HapticFeedback?.notificationOccurred("error");
-    }
-  }
-  async function clearLibrary(button) {
-    if (!tg?.initData) {
-      status.textContent = "Открой приложение через Telegram, чтобы очистить библиотеку.";
-      return;
-    }
-    button.disabled = true;
-    button.textContent = "Очищаем библиотеку…";
-    status.textContent = "Удаляем треки, оценки и связанные записи…";
-    try {
-      const response = await fetch(SUPABASE_URL + "/functions/v1/clear-library", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
-        body: JSON.stringify({ initData: tg.initData })
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || "Не удалось очистить библиотеку.");
-      await Promise.all([loadTracks(), loadLive()]);
-      status.textContent = "Готово: треков — " + result.deletedTracks + ", оценок — " + result.deletedVotes + ", комментариев — " + result.deletedComments + ". " +
-        "Файлов Telegram удалено: " + result.telegramDeleted + (result.telegramFailed ? ", ошибок удаления Telegram: " + result.telegramFailed : "") + ". " +
-        "Старых файлов Supabase удалено: " + result.storageRemoved + (result.storageFailed ? ", ошибок Storage: " + result.storageFailed : "") + ".";
-      tg?.HapticFeedback?.notificationOccurred("success");
-      tg?.showAlert?.("Библиотека очищена. Удалено треков: " + result.deletedTracks + ". Оценок: " + result.deletedVotes + ".");
-    } catch (error) {
-      console.error("Library cleanup:", error);
-      status.textContent = error.message || "Ошибка очистки библиотеки.";
-      tg?.HapticFeedback?.notificationOccurred("error");
-    } finally {
-      button.disabled = false;
-      button.textContent = "Очистить все треки и оценки";
     }
   }
 
@@ -519,16 +421,7 @@ audio::-webkit-media-controls-panel{background:#252a20}
       ask("Удалить этот трек и все его оценки? Действие нельзя отменить.");
       return;
     }
-    const clearButton=e.target.closest("[data-clear-library]");
-    if(clearButton){
-      const ask=message=>{
-        if(typeof tg?.showConfirm==="function") tg.showConfirm(message, confirmed=>{if(confirmed) clearLibrary(clearButton);});
-        else if(window.confirm(message)) clearLibrary(clearButton);
-      };
-      ask("Удалить ВСЕ треки, оценки, комментарии и очередь? Файлы в Telegram тоже будут удалены, если Telegram разрешит. Профили участников останутся. Действие нельзя отменить.");
-      return;
-    }
-    const submitRating=e.target.closest("[data-submit-rating]"); if(submitRating){const panel=content.querySelector(`[data-rating-panel="${submitRating.dataset.submitRating}"]`);const sliders=[...panel.querySelectorAll("[data-criterion]")];const scores=Object.fromEntries(sliders.map(input=>[input.dataset.criterion,Number(input.value)]));const result=panel.querySelector("[data-rating-result]");submitRating.disabled=true;submitRating.textContent="Сохраняем оценку…";try{const {data,error}=await db.functions.invoke("submit-rating",{body:{initData:tg?.initData,track_id:Number(submitRating.dataset.submitRating),scores}});if(error)throw error;if(data?.error)throw new Error(data.error);result.textContent="Оценка сохранена · средняя по треку: "+Number(data.summary.avg_score).toFixed(1)+"/10";result.classList.add("show");if(data.notificationSent)result.textContent+=" · автору отправлено сообщение";else if(data.notificationError)console.warn("Telegram notification:",data.notificationError);tg?.HapticFeedback?.notificationOccurred("success");await loadTracks();}catch(error){console.error("Rating submit:",error);result.textContent=error.message||"Не удалось сохранить оценку";result.classList.add("show");tg?.HapticFeedback?.notificationOccurred("error");}finally{submitRating.disabled=false;submitRating.textContent="Подвести итог";}return;}
+    const submitRating=e.target.closest("[data-submit-rating]"); if(submitRating){const panel=content.querySelector(`[data-rating-panel="${submitRating.dataset.submitRating}"]`);const sliders=[...panel.querySelectorAll("[data-criterion]")];const scores=Object.fromEntries(sliders.map(input=>[input.dataset.criterion,Number(input.value)]));const result=panel.querySelector("[data-rating-result]");submitRating.disabled=true;submitRating.textContent="Сохраняем оценку…";try{const response=await fetch(API_BASE+"/api/rate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg?.initData,trackId:submitRating.dataset.submitRating,scores})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Не удалось сохранить оценку");result.textContent="Оценка сохранена · средняя по треку: "+Number(data.summary.avg_score).toFixed(2)+"/10";result.classList.add("show");tg?.HapticFeedback?.notificationOccurred("success");await loadTracks();}catch(error){console.error("Rating submit:",error);result.textContent=error.message||"Не удалось сохранить оценку";result.classList.add("show");tg?.HapticFeedback?.notificationOccurred("error");}finally{submitRating.disabled=false;submitRating.textContent="Подвести итог";}return;}
     const liveToggle=e.target.closest("[data-live-toggle]");
     if(liveToggle){
       if(!isAdmin || !tg?.initData)return;
