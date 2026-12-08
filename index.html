@@ -398,7 +398,6 @@ audio::-webkit-media-controls-panel{background:#252a20}
     overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
   }
   document.addEventListener("click",async e=>{
-    const uploadToggle=e.target.closest("[data-upload-toggle]");if(uploadToggle){const form=document.getElementById("uploadForm");const opened=form?.classList.toggle("open");uploadToggle.setAttribute("aria-expanded",opened?"true":"false");uploadToggle.querySelector("span:first-child").textContent=opened?"− Скрыть форму":"＋ Опубликовать трек";tg?.HapticFeedback?.impactOccurred("light");return;}
     const tab=e.target.closest("[data-page]"); if(tab){if(tab.dataset.page==="live"){showComingSoon();return;}page=tab.dataset.page;render();return;}
     const playerButton=e.target.closest("[data-player-toggle]");
     if(playerButton){
