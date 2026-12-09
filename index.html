@@ -278,6 +278,41 @@ body{
  .art{width:52px!important;height:52px!important;flex-basis:52px!important}
 }
 
+
+/* SONAR community expansion */
+.bottom{overflow-x:auto;scrollbar-width:none}.bottom::-webkit-scrollbar{display:none}.bottom button[data-extra-page]{flex:0 0 46px;min-width:46px}
+.bottom button[data-extra-page] svg{width:17px;height:17px}
+.sonar-extra{margin-top:9px;padding:10px 12px;border:1px solid #34313e;border-radius:11px;background:#1a1821;color:#c9bce0;font-size:10px}
+.sonar-extra h3{margin:0 0 9px;font-size:14px;color:#f0ebf8}
+.sonar-badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.sonar-badge{padding:7px 9px;border:1px solid #77658e;border-radius:8px;background:#292333;color:#d9c9f2;font-size:10px}
+.sonar-detail{padding:7px 10px;border:1px solid #4b4358;border-radius:8px;background:#20212a;color:#cbbbe5;font-size:10px}
+.sonar-modal-backdrop{position:fixed;z-index:90;inset:0;display:none;align-items:flex-end;justify-content:center;padding:12px;background:#000a;backdrop-filter:blur(7px)}
+.sonar-modal-backdrop.open{display:flex}
+.sonar-modal{width:min(100%,620px);max-height:min(86vh,760px);overflow:auto;padding:17px;border:1px solid #393440;border-radius:20px;background:#15151c;box-shadow:0 25px 90px #000b}
+.sonar-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.sonar-modal-head h2{margin:0;font-size:19px}
+.sonar-close{width:32px;height:32px;border:1px solid #393440;border-radius:9px;background:#24232c;color:#ddd}
+.sonar-list{display:grid;gap:8px}
+.sonar-row{display:flex;align-items:center;gap:11px;padding:12px;border:1px solid #30313a;border-radius:12px;background:#1b1b23}
+.sonar-row-main{flex:1;min-width:0}
+.sonar-row b{display:block;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.sonar-row small{display:block;margin-top:3px;color:#96909f;font-size:10px}
+.sonar-score{color:#d4c3f0;font-weight:800;font-variant-numeric:tabular-nums}
+.sonar-comment{padding:11px;border:1px solid #30313a;border-radius:11px;background:#1b1b23;margin:8px 0}
+.sonar-comment b{font-size:11px;color:#d5c6eb}
+.sonar-comment p{margin:5px 0 0;color:#e3e0e8;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.sonar-comment time{display:block;margin-top:6px;color:#85818e;font-size:9px}
+.sonar-comment-form{display:grid;gap:8px;margin-top:13px}
+.sonar-comment-form textarea{width:100%;min-height:75px;resize:vertical;padding:11px;border:1px solid #393440;border-radius:10px;background:#101117;color:#f0edf5;font:inherit;font-size:12px;outline:none}
+.sonar-comment-form button{padding:11px;border:0;border-radius:9px;background:#b7a0e8;color:#17131e;font-weight:800}
+.sonar-empty{padding:18px;text-align:center;color:#9993a2;font-size:11px}
+.sonar-month-hero{padding:17px;border:1px solid #514665;border-radius:14px;background:#211e2a;margin-bottom:12px}
+.sonar-month-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.sonar-month-stat{padding:12px;border:1px solid #30313a;border-radius:11px;background:#1b1b23}
+.sonar-month-stat b{display:block;font-size:22px}
+.sonar-month-stat small{color:#96909f;font-size:9px;text-transform:uppercase;letter-spacing:.8px}
+@media(min-width:560px){.sonar-modal-backdrop{align-items:center}.sonar-modal{border-radius:20px}}
 </style>
 </head>
 <body>
@@ -304,7 +339,7 @@ body{
 <div class="section-head"><h2 id="pageTitle">Свежие релизы</h2><small id="pageHint">ЛЕНТА СООБЩЕСТВА</small></div>
 <div class="tools" id="feedTools">
   <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="Трек, исполнитель или автор..." autocomplete="off"></label>
-  <div class="filters"><button class="chip active" data-sort="new">Сначала новые</button><button class="chip" data-sort="top">По рейтингу</button><button class="chip" data-sort="unrated">Ждут оценки</button></div>
+  <div class="filters"><button class="chip active" data-sort="new">Сначала новые</button><button class="chip" data-sort="top">По рейтингу</button><button class="chip" data-sort="unrated">Ждут оценки</button><button class="chip" data-sort="rated">С оценкой</button><button class="chip" data-sort="mine">Мои треки</button></div>
 </div>
 <section id="content"></section>
 <div class="status" id="status">SONAR CONNECTING</div>
@@ -331,7 +366,7 @@ function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){retur
 function avatarMarkup(){var name=(user&&(user.first_name||user.username)||"S").trim().charAt(0).toUpperCase();var photo=user&&user.photo_url;return '<div class="avatar">'+esc(name)+(photo?'<img src="'+esc(photo)+'" alt="">':"")+'</div>';}
 function clock(v){if(!isFinite(v)||v<0)return"0:00";var s=Math.floor(v);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
 function ratingCount(t){return Number(t.rating_count!=null?t.rating_count:t.votes_count||0);}
-function sortedTracks(){var list=tracks.slice();if(searchText){var q=searchText.toLowerCase();list=list.filter(function(t){return [t.title,t.artist,t.author_username,t.uploader].some(function(v){return String(v||"").toLowerCase().includes(q);});});}if(sortMode==="top")list.sort(function(a,b){return Number(b.avg_score||0)-Number(a.avg_score||0)||ratingCount(b)-ratingCount(a);});else if(sortMode==="unrated")list=list.filter(function(t){return !ratingCount(t);});else list.sort(function(a,b){return String(b.created_at||"").localeCompare(String(a.created_at||""))||String(b.id).localeCompare(String(a.id));});return list;}
+function sortedTracks(){var list=tracks.slice();if(searchText){var q=searchText.toLowerCase();list=list.filter(function(t){return [t.title,t.artist,t.author_username,t.uploader].some(function(v){return String(v||"").toLowerCase().includes(q);});});}if(sortMode==="top")list.sort(function(a,b){return Number(b.avg_score||0)-Number(a.avg_score||0)||ratingCount(b)-ratingCount(a);});else if(sortMode==="unrated")list=list.filter(function(t){return !ratingCount(t);});else if(sortMode==="rated")list=list.filter(function(t){return ratingCount(t)>0;});else if(sortMode==="mine")list=list.filter(function(t){return Number(t.owner_id)===Number(user&&user.id);});else list.sort(function(a,b){return String(b.created_at||"").localeCompare(String(a.created_at||""))||String(b.id).localeCompare(String(a.id));});return list;}
 function renderSpotlight(){var box=document.getElementById("spotlight");if(!box)return;var ranked=tracks.filter(function(t){return ratingCount(t)>0;}).sort(function(a,b){return Number(b.avg_score||0)-Number(a.avg_score||0)||ratingCount(b)-ratingCount(a);});var item=ranked[0]||tracks.slice().sort(function(a,b){return String(b.created_at||"").localeCompare(String(a.created_at||""));})[0];if(!item){box.classList.remove("visible");return;}var hasScore=ratingCount(item)>0;document.getElementById("spotlightKicker").textContent=hasScore?"Выбор сообщества":"Свежий релиз";document.getElementById("spotlightBadge").textContent=hasScore?"ЛИДЕР ПО ОЦЕНКАМ":"НОВИНКА";document.getElementById("spotlightTitle").textContent=item.title||"Без названия";document.getElementById("spotlightArtist").textContent=item.author_username?"@"+item.author_username:(item.uploader||"Участник SONAR");document.getElementById("spotlightScore").textContent=hasScore?Number(item.avg_score).toFixed(1)+"/10":"NEW";document.getElementById("spotlightVotes").textContent=hasScore?ratingCount(item)+" оценок":"только в ленте";box.dataset.trackId=String(item.id);box.classList.add("visible");}
 function playerMarkup(t){if(!t.audio_url)return"";return '<div class="player" data-player><audio hidden preload="none" src="'+esc(t.audio_url)+'"></audio><button class="play" data-play type="button" aria-label="Воспроизвести"><svg viewBox="0 0 24 24"><path d="M7 4.8c0-.8.9-1.3 1.6-.9l11 6.4a1 1 0 0 1 0 1.8l-11 6.4c-.7.4-1.6-.1-1.6-.9z"/></svg></button><div class="player-main"><div class="player-time"><span data-current>0:00</span><span data-duration>0:00</span></div><input class="seek" data-seek type="range" min="0" max="0" step="0.1" value="0" aria-label="Перемотка"></div><span class="sound-icon">♫</span></div>';}
 function cardMarkup(t,i){var votes=ratingCount(t),score=Number(t.avg_score||0),mine=Number(t.owner_id)===Number(user&&user.id),art=""+[""," a2"," a3"," a4"][i%4];var uploader=t.author_username?"@"+t.author_username:(t.uploader||"Участник SONAR");var out='<article class="track-card'+(isAdmin?' admin':'')+'" data-track-card="'+esc(t.id)+'">';
@@ -428,6 +463,92 @@ if(e.target.id==="search"){searchText=e.target.value;var pos=e.target.selectionS
 var range=e.target.closest("[data-criterion]");if(range){var label=range.parentElement.querySelector('[data-value="'+range.dataset.criterion+'"]');if(label)label.textContent=range.value+" / 10";range.style.setProperty("--pct",((Number(range.value)-1)/9*100)+"%");}
 });
 render();loadTracks(false);setInterval(function(){if(document.visibilityState==="visible")loadTracks(true);},5000);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")loadTracks(true);});
+})();
+</script>
+
+<script>
+(function(){
+"use strict";
+var API="https://sonar-bot-production-b31427e9.up.railway.app";
+var web=window.Telegram&&window.Telegram.WebApp;
+var init=web&&web.initData||"";
+var currentUser=web&&web.initDataUnsafe&&web.initDataUnsafe.user||null;
+var backdrop=document.createElement("div");
+backdrop.className="sonar-modal-backdrop";
+backdrop.innerHTML='<section class="sonar-modal" role="dialog" aria-modal="true"><div class="sonar-modal-head"><h2 id="sonarModalTitle">SONAR</h2><button class="sonar-close" type="button" aria-label="Закрыть">✕</button></div><div id="sonarModalBody"></div></section>';
+document.body.appendChild(backdrop);
+var modalBody=backdrop.querySelector("#sonarModalBody");
+var modalTitle=backdrop.querySelector("#sonarModalTitle");
+var cachedTracks=[];
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function apiGet(path){return fetch(API+path,{headers:{"X-Telegram-Init-Data":init},cache:"no-store"}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"Ошибка сервера");return d;});});}
+function apiPost(path,payload){return fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({initData:init},payload))}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"Ошибка сервера");return d;});});}
+function open(title,html){modalTitle.textContent=title;modalBody.innerHTML=html;backdrop.classList.add("open");}
+function close(){backdrop.classList.remove("open");}
+backdrop.addEventListener("click",function(e){if(e.target===backdrop||e.target.closest(".sonar-close"))close();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+function empty(msg){return '<div class="sonar-empty">'+esc(msg)+'</div>';}
+function trackById(id){return cachedTracks.find(function(t){return String(t.id)===String(id);})||null;}
+function detail(id){
+ var t=trackById(id);if(!t)return;
+ open("Карточка релиза",'<div class="sonar-row"><div class="sonar-row-main"><b>'+esc(t.title||"Без названия")+'</b><small>'+esc(t.uploader||"Участник SONAR")+' · '+esc(t.created_at||"")+'</small></div><div class="sonar-score">'+(t.avg_score==null?"—":Number(t.avg_score).toFixed(2)+"/10")+'</div></div><div class="sonar-extra"><b>Оценки сообщества:</b> '+Number(t.votes_count||0)+' · <b>Итог SONAR:</b> '+(t.admin_score==null?"ещё не выставлен":Number(t.admin_score).toFixed(2)+"/10")+'</div><h3 style="font-size:13px;margin:17px 0 8px">Обсуждение</h3><div id="sonarComments">'+empty("Загружаем комментарии…")+'</div><form class="sonar-comment-form" id="sonarCommentForm"><textarea name="comment" maxlength="500" placeholder="Напиши короткий отзыв о треке…" required></textarea><button type="submit">Опубликовать комментарий</button></form>');
+ apiGet("/api/comments?trackId="+encodeURIComponent(id)).then(function(d){var box=document.getElementById("sonarComments");if(!box)return;box.innerHTML=d.comments.length?d.comments.map(function(c){return '<article class="sonar-comment"><b>'+esc(c.username)+'</b><p>'+esc(c.text)+'</p><time>'+esc(c.created_at)+'</time></article>';}).join(""):empty("Пока никто не оставил отзыв. Будь первым.");}).catch(function(e){var box=document.getElementById("sonarComments");if(box)box.innerHTML=empty(e.message);});
+ document.getElementById("sonarCommentForm").addEventListener("submit",function(e){e.preventDefault();var form=e.currentTarget,field=form.elements.comment,button=form.querySelector("button");button.disabled=true;apiPost("/api/comment",{trackId:id,text:field.value}).then(function(){field.value="";return apiGet("/api/comments?trackId="+encodeURIComponent(id));}).then(function(d){document.getElementById("sonarComments").innerHTML=d.comments.map(function(c){return '<article class="sonar-comment"><b>'+esc(c.username)+'</b><p>'+esc(c.text)+'</p><time>'+esc(c.created_at)+'</time></article>';}).join("");}).catch(function(err){alert(err.message);}).finally(function(){button.disabled=false;});});
+}
+function community(){
+ open("Сообщество SONAR",empty("Загружаем участников…"));
+ apiGet("/api/community").then(function(d){var list=d.members||[];modalBody.innerHTML='<div class="sonar-extra">Участников с релизами: <b>'+Number(d.total_members||0)+'</b>. Рейтинг авторов считается по средним оценкам их опубликованных треков.</div><div class="sonar-list">'+(list.length?list.map(function(m,i){return '<div class="sonar-row"><div class="rank-num">'+String(i+1).padStart(2,"0")+'</div><div class="sonar-row-main"><b>'+esc(m.uploader)+'</b><small>'+m.tracks+' релизов · '+m.rated_tracks+' с оценками</small></div><div class="sonar-score">'+(m.average_score==null?"—":Number(m.average_score).toFixed(1))+'</div></div>';}).join(""):empty("Пока нет участников с опубликованными треками."))+'</div>';}).catch(function(e){modalBody.innerHTML=empty(e.message);});
+}
+function monthly(){
+ open("Итоги месяца",empty("Собираем статистику…"));
+ apiGet("/api/monthly").then(function(d){var best=d.best_track?'<div class="sonar-row"><div class="sonar-row-main"><b>'+esc(d.best_track.title)+'</b><small>'+esc(d.best_track.uploader)+'</small></div><div class="sonar-score">'+Number(d.best_track.score).toFixed(1)+'/10</div></div>':empty("Лучший трек месяца пока не определён.");var top=(d.top_tracks||[]).map(function(t,i){return '<div class="sonar-row"><div class="rank-num">'+(i+1)+'</div><div class="sonar-row-main"><b>'+esc(t.title)+'</b><small>'+esc(t.uploader)+' · '+t.votes+' голосов</small></div><div class="sonar-score">'+Number(t.score).toFixed(1)+'</div></div>';}).join("");modalBody.innerHTML='<div class="sonar-month-hero"><small>SONAR / MONTHLY RECAP</small><h3 style="margin:5px 0 0;font-size:21px">'+esc(d.month)+'</h3></div><div class="sonar-month-grid"><div class="sonar-month-stat"><b>'+d.tracks+'</b><small>Новых релизов</small></div><div class="sonar-month-stat"><b>'+d.reviews+'</b><small>Оценок SONAR</small></div></div><h3 style="font-size:13px;margin:18px 0 8px">Лучший релиз</h3>'+best+'<h3 style="font-size:13px;margin:18px 0 8px">Топ месяца</h3><div class="sonar-list">'+(top||empty("Топ появится после первых голосов."))+'</div>';}).catch(function(e){modalBody.innerHTML=empty(e.message);});
+}
+function notifications(){
+ open("Уведомления",empty("Проверяем новые события…"));
+ apiGet("/api/notifications").then(function(d){var list=d.notifications||[];modalBody.innerHTML=list.length?'<div class="sonar-list">'+list.map(function(n){return '<button type="button" class="sonar-row" data-notification="'+n.id+'" style="width:100%;text-align:left;opacity:'+(n.read?".62":"1")+'"><span class="sonar-row-main"><b>'+esc(n.title)+'</b><small>'+esc(n.body)+' · '+esc(n.created_at)+'</small></span><span class="sonar-score">'+(n.read?"✓":"●")+'</span></button>';}).join("")+'</div>':empty("Пока нет уведомлений. Когда SONAR оценит твой трек, результат появится здесь.");}).catch(function(e){modalBody.innerHTML=empty(e.message);});
+}
+function refreshExtras(){
+ cachedTracks=window.__sonarTracks||cachedTracks;
+ var content=document.getElementById("content");if(!content)return;
+ content.querySelectorAll("[data-track-card]").forEach(function(card){
+  if(card.querySelector("[data-sonar-detail]"))return;
+  var id=card.dataset.trackCard;
+  var b=document.createElement("button");b.type="button";b.className="sonar-detail";b.dataset.sonarDetail=id;b.textContent="Подробнее";
+  var foot=card.querySelector(".card-foot");if(foot)foot.appendChild(b);else card.appendChild(b);
+ });
+ var active=document.querySelector('[data-page="profile"].active');
+ if(active&&content.querySelector(".profile-grid")){
+  var mine=cachedTracks.filter(function(t){return Number(t.owner_id)===Number(currentUser&&currentUser.id);});
+  var rated=mine.filter(function(t){return t.avg_score!=null;}).length;
+  var high=mine.filter(function(t){return Number(t.avg_score)>=9;}).length;
+  var badges=[];
+  if(mine.length>=1)badges.push("🎧 Первый релиз");
+  if(mine.length>=5)badges.push("🚀 Пять релизов");
+  if(rated>=1)badges.push("⭐ Первый рейтинг");
+  if(high>=1)badges.push("💎 Оценка 9+");
+  if(mine.length>=10)badges.push("🏆 Постоянный автор");
+  var signature=[mine.length,rated,high].join(":");
+  var block=content.querySelector("#sonarAchievements");
+  if(!block||block.dataset.signature!==signature){
+   if(!block){block=document.createElement("div");block.id="sonarAchievements";block.className="sonar-extra";content.querySelector(".profile-grid").after(block);}
+   block.dataset.signature=signature;
+   block.innerHTML='<h3>Достижения</h3><div class="sonar-badges">'+(badges.length?badges.map(function(x){return '<span class="sonar-badge">'+esc(x)+'</span>';}).join(""):'<span style="color:#96909f">Первые достижения появятся после публикации трека.</span>')+'</div>';
+  }
+ }
+}
+var nav=document.querySelector(".bottom");
+if(nav){
+ nav.insertAdjacentHTML("beforeend",'<button type="button" data-extra-page="community"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3 3 0 0 1 0 6M17 14a5 5 0 0 1 4.5 5"/></svg>ЛЮДИ</button><button type="button" data-extra-page="notifications"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>СОБЫТИЯ</button><button type="button" data-extra-page="monthly"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h17M8 15l4-4 3 2 5-7"/></svg>МЕСЯЦ</button>');
+}
+document.addEventListener("click",function(e){
+ var extra=e.target.closest("[data-extra-page]");if(extra){if(extra.dataset.extraPage==="community")community();else if(extra.dataset.extraPage==="monthly")monthly();else notifications();return;}
+ var detailButton=e.target.closest("[data-sonar-detail]");if(detailButton){detail(detailButton.dataset.sonarDetail);return;}
+ var note=e.target.closest("[data-notification]");if(note){apiPost("/api/notifications/read",{notificationId:Number(note.dataset.notification)}).then(function(){note.style.opacity=".62";note.querySelector(".sonar-score").textContent="✓";}).catch(function(err){alert(err.message);});return;}
+});
+var target=document.getElementById("content");
+if(target){new MutationObserver(function(){refreshExtras();}).observe(target,{childList:true,subtree:true});}
+apiGet("/api/tracks").then(function(d){cachedTracks=d.tracks||[];refreshExtras();}).catch(function(){});
+setInterval(function(){apiGet("/api/tracks").then(function(d){cachedTracks=d.tracks||[];refreshExtras();}).catch(function(){});},15000);
 })();
 </script>
 </body>

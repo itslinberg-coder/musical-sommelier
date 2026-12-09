@@ -1,0 +1,45 @@
+name: Mini App checks
+on:
+  pull_request:
+  push:
+    branches: [main, sonar/community-features]
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check inline JavaScript syntax
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.capture = False
+                  self.external = False
+                  self.parts = []
+                  self.current = []
+              def handle_starttag(self, tag, attrs):
+                  if tag == "script":
+                      self.capture = True
+                      self.external = dict(attrs).get("src") is not None
+                      self.current = []
+              def handle_data(self, data):
+                  if self.capture and not self.external:
+                      self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag == "script" and self.capture:
+                      if not self.external:
+                          self.parts.append("".join(self.current))
+                      self.capture = False
+          parser = Scripts()
+          parser.feed(Path("index.html").read_text())
+          for i, script in enumerate(parser.parts):
+              Path(f"/tmp/sonar-{i}.js").write_text(script)
+          print(f"Extracted {len(parser.parts)} inline scripts")
+          PY
+          for file in /tmp/sonar-*.js; do node --check "$file"; done
