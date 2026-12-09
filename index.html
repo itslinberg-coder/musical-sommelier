@@ -348,6 +348,7 @@ body{
   <button data-page="feed" class="active"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>ЛЕНТА</button>
   <button data-page="rating"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>ТОП</button>
   <button data-page="booth" id="boothNav" style="display:none"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16M8 4v16M16 4v16"/></svg>РУБКА</button><button data-page="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>ПРОФИЛЬ</button>
+  <button type="button" data-extra-page="menu"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>ЕЩЁ</button>
 </nav>
 <script>
 (function(){
@@ -555,12 +556,12 @@ function refreshExtras(){
   }
  }
 }
-var nav=document.querySelector(".bottom");
-if(nav){
- nav.insertAdjacentHTML("beforeend",'<button type="button" data-extra-page="community"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3 3 0 0 1 0 6M17 14a5 5 0 0 1 4.5 5"/></svg>ЛЮДИ</button><button type="button" data-extra-page="notifications"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>СОБЫТИЯ</button><button type="button" data-extra-page="monthly"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h17M8 15l4-4 3 2 5-7"/></svg>МЕСЯЦ</button>');
+function extrasMenu(){
+ open("Ещё в SONAR",'<div class="sonar-list"><button type="button" class="sonar-row" data-menu-action="community" style="width:100%;text-align:left"><span class="sonar-row-main"><b>Сообщество</b><small>Участники, авторы и их рейтинги</small></span><span class="sonar-score">↗</span></button><button type="button" class="sonar-row" data-menu-action="notifications" style="width:100%;text-align:left"><span class="sonar-row-main"><b>Уведомления</b><small>Новые оценки и события по твоим трекам</small></span><span class="sonar-score">↗</span></button><button type="button" class="sonar-row" data-menu-action="monthly" style="width:100%;text-align:left"><span class="sonar-row-main"><b>Итоги месяца</b><small>Статистика, лучшие релизы и топ</small></span><span class="sonar-score">↗</span></button></div>');
 }
 document.addEventListener("click",function(e){
- var extra=e.target.closest("[data-extra-page]");if(extra){if(extra.dataset.extraPage==="community")community();else if(extra.dataset.extraPage==="monthly")monthly();else notifications();return;}
+ var extra=e.target.closest("[data-extra-page]");if(extra){if(extra.dataset.extraPage==="menu")extrasMenu();else if(extra.dataset.extraPage==="community")community();else if(extra.dataset.extraPage==="monthly")monthly();else notifications();return;}
+ var menuAction=e.target.closest("[data-menu-action]");if(menuAction){if(menuAction.dataset.menuAction==="community")community();else if(menuAction.dataset.menuAction==="monthly")monthly();else notifications();return;}
  var memberButton=e.target.closest("[data-member]");if(memberButton){memberProfile(memberButton.dataset.member);return;}
  var detailButton=e.target.closest("[data-sonar-detail]");if(detailButton){detail(detailButton.dataset.sonarDetail);return;}
  var note=e.target.closest("[data-notification]");if(note){apiPost("/api/notifications/read",{notificationId:Number(note.dataset.notification)}).then(function(){note.style.opacity=".62";note.querySelector(".sonar-score").textContent="✓";}).catch(function(err){alert(err.message);});return;}
