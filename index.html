@@ -549,6 +549,10 @@ function refreshExtras(){
    block.dataset.signature=signature;
    block.innerHTML='<h3>Достижения</h3><div class="sonar-badges">'+(badges.length?badges.map(function(x){return '<span class="sonar-badge">'+esc(x)+'</span>';}).join(""):'<span style="color:#96909f">Первые достижения появятся после публикации трека.</span>')+'</div>';
   }
+  if(currentUser&&!content.querySelector("#sonarOwnProfile")){
+   var profileButton=document.createElement("button");profileButton.id="sonarOwnProfile";profileButton.type="button";profileButton.className="sonar-detail";profileButton.dataset.member=currentUser.id;profileButton.style.marginTop="10px";profileButton.style.width="100%";profileButton.textContent="Открыть полную статистику профиля";
+   content.querySelector(".profile-grid").after(profileButton);
+  }
  }
 }
 var nav=document.querySelector(".bottom");
