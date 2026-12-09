@@ -517,7 +517,7 @@ function refreshExtras(){
   var foot=card.querySelector(".card-foot");if(foot)foot.appendChild(b);else card.appendChild(b);
  });
  var active=document.querySelector('[data-page="profile"].active');
- if(active&&content.querySelector(".profile-grid")&&!content.querySelector("#sonarAchievements")){
+ if(active&&content.querySelector(".profile-grid")){
   var mine=cachedTracks.filter(function(t){return Number(t.owner_id)===Number(currentUser&&currentUser.id);});
   var rated=mine.filter(function(t){return t.avg_score!=null;}).length;
   var high=mine.filter(function(t){return Number(t.avg_score)>=9;}).length;
@@ -527,8 +527,13 @@ function refreshExtras(){
   if(rated>=1)badges.push("⭐ Первый рейтинг");
   if(high>=1)badges.push("💎 Оценка 9+");
   if(mine.length>=10)badges.push("🏆 Постоянный автор");
-  var block=document.createElement("div");block.id="sonarAchievements";block.className="sonar-extra";block.innerHTML='<h3>Достижения</h3><div class="sonar-badges">'+(badges.length?badges.map(function(x){return '<span class="sonar-badge">'+esc(x)+'</span>';}).join(""):'<span style="color:#96909f">Первые достижения появятся после публикации трека.</span>')+'</div>';
-  content.querySelector(".profile-grid").after(block);
+  var signature=[mine.length,rated,high].join(":");
+  var block=content.querySelector("#sonarAchievements");
+  if(!block||block.dataset.signature!==signature){
+   if(!block){block=document.createElement("div");block.id="sonarAchievements";block.className="sonar-extra";content.querySelector(".profile-grid").after(block);}
+   block.dataset.signature=signature;
+   block.innerHTML='<h3>Достижения</h3><div class="sonar-badges">'+(badges.length?badges.map(function(x){return '<span class="sonar-badge">'+esc(x)+'</span>';}).join(""):'<span style="color:#96909f">Первые достижения появятся после публикации трека.</span>')+'</div>';
+  }
  }
 }
 var nav=document.querySelector(".bottom");
