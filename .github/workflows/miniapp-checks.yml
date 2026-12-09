@@ -2,7 +2,7 @@ name: Mini App checks
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, sonar/community-features]
 jobs:
   syntax:
     runs-on: ubuntu-latest
