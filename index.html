@@ -439,6 +439,27 @@ body{background:radial-gradient(ellipse at 85% 0%,#7762a00c,transparent 34%),#0d
 .sonar-modal [data-favorite]{display:block;text-align:center;padding:10px;border-radius:10px}
 
 .filter-select{display:flex;align-items:center;gap:10px;margin-top:10px;padding:0 12px;height:40px;border:1px solid #343b49;border-radius:10px;background:#151a23;color:#8f97a4;font-size:11px}.filter-select select{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#d9dce4;font:inherit;font-weight:650}.filter-select option{background:#171c26;color:#eef0f5}.profile-tools{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0 22px}.profile-tools button{width:100%;padding:11px 13px;border:1px solid #343b49;border-radius:10px;background:#191e28;color:#c9c1d9;text-align:left;font-size:11px;font-weight:700}.track-card[data-sonar-detail]{cursor:pointer}.track-card[data-sonar-detail]:active{border-color:#75678f!important}@media(max-width:390px){.bottom{gap:4px}.bottom button{min-height:44px;font-size:9px}}
+
+/* Compact admin review panel */
+.rate-panel{margin-top:8px;padding:10px;border-radius:11px}
+.rate-intro{margin:0 0 7px;font-size:10px;line-height:1.35}
+.criterion{margin:8px 0}
+.criterion-top{margin-bottom:3px;font-size:10px;line-height:1.25}
+.criterion-top b{font-size:11px}
+.criterion input{height:3px}
+.criterion input::-webkit-slider-thumb{width:12px;height:12px}
+.criterion input::-moz-range-thumb{width:10px;height:10px}
+.scale-labels{margin-top:2px;font-size:8px;line-height:1.2}
+.review-actions{grid-template-columns:1fr 1.25fr;gap:6px;margin-top:9px}
+.review-actions .submit{min-height:36px;padding:8px 6px;font-size:9px;line-height:1.25;border-radius:8px}
+.result{margin-top:7px;padding:8px;font-size:10px}
+@media(max-width:390px){
+ .rate-panel{padding:9px}
+ .criterion{margin:7px 0}
+ .review-actions{grid-template-columns:1fr 1.2fr}
+ .review-actions .submit{font-size:8px}
+}
+
 </style>
 </head>
 <body>
@@ -499,7 +520,7 @@ if(isAdmin)out+='<button class="delete" data-delete="'+esc(t.id)+'" type="button
 out+='<div class="track-top"><div class="art'+art+'"><i></i></div><div class="track-info"><h3>'+esc(t.title||"Без названия")+'</h3><div class="artist">'+esc(uploader)+'</div></div><div class="scorebox"><b>'+(votes?score.toFixed(1):"—")+'</b><small>'+(votes?"/ 10 · "+votes+" "+(votes===1?"оценка":"оценок"):"пока без оценок")+'</small></div></div>';
 out+=playerMarkup(t);
 if(mine&&!isAdmin)out+='<div class="card-foot"><span class="owner-label">✦ <b>Твой трек</b></span><span>Спасибо, что делишься музыкой</span></div>';
-else if(isAdmin)out+='<div class="card-foot"><span class="owner-label">✧ Оценка администратора</span><button class="rate-btn" data-toggle="'+esc(t.id)+'">Оценить</button></div><div class="rate-panel" data-panel="'+esc(t.id)+'"><p class="rate-intro">Выставь оценку по пяти критериям. После отправки автор получит результат ответом на свой трек в обсуждении.</p>';
+else if(isAdmin)out+='<div class="card-foot"><span class="owner-label">✧ Оценка администратора</span><button class="rate-btn" data-toggle="'+esc(t.id)+'">Оценить</button></div><div class="rate-panel" data-panel="'+esc(t.id)+'"><p class="rate-intro">Оцени релиз по пяти критериям.</p>';
 else out+='<div class="card-foot"><span class="owner-label">✦ Трек участника SONAR</span><span>Оценку выставляет администратор</span></div>';
 if(isAdmin)criteria.forEach(function(c){out+='<label class="criterion"><div class="criterion-top"><span>'+c[0]+'</span><b data-value="'+c[1]+'">5 / 10</b></div><input type="range" min="1" max="10" step="1" value="5" data-criterion="'+c[1]+'" style="--pct:44%"><div class="scale-labels"><span>1 · слабо</span><span>10 · отлично</span></div></label>';});
 if(isAdmin)out+='<div class="review-actions"><button class="submit save-review" data-submit="'+esc(t.id)+'" data-send="0">Оценить</button><button class="submit send-review" data-submit="'+esc(t.id)+'" data-send="1">Оценить и отправить участнику</button></div><div class="result" data-result="'+esc(t.id)+'"></div></div>';
